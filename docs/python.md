@@ -97,7 +97,9 @@ after = env.step(chosen)                    # over, outcome, turns, luck
 
 `luck="usual"` works in duels and reports how lucky each player was, to take it out of the outcomes.
 [`examples/python/learn.py`](../examples/python/learn.py) learns to play this way, and
-[training](training.md) explains the arrays.
+[training](training.md) explains the arrays. If your learner wants an environment of
+[Gymnasium](https://gymnasium.farama.org) with a fixed list of actions, take
+[`examples/python/gym_env.py`](../examples/python/gym_env.py).
 
 ## Nets
 

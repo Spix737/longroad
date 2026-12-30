@@ -92,7 +92,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - run: pip install maturin pytest numpy
+      - run: pip install maturin pytest numpy gymnasium
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: maturin build --release --out ../dist
         working-directory: python

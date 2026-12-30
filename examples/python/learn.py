@@ -1,7 +1,9 @@
 """A player that learns from games against itself, on one page: a start for learners of your own.
 
-    pip install longroad torch
+    pip install torch
     python learn.py
+
+docs/python.md says how to install longroad.
 
 The game is a short one, to five points. After three minutes on a processor the player wins about
 95 of 100 games against random moves, and 35 against the agent "greedy". It knows its hand and what

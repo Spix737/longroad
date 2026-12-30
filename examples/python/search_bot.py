@@ -1,9 +1,10 @@
 """A bot that looks ahead with the engine: it tries every move in games that could be going on,
 lets the quick agent "greedy" play them to their ends, and takes the move that wins most often.
 
-    pip install longroad
     python search_bot.py                                    plays a short match
     longroad match "bot:python search_bot.py play" greedy   the same from the command line
+
+docs/python.md says how to install longroad.
 """
 
 import json
