@@ -172,7 +172,7 @@ pub fn board(b: &Board) -> BoardView {
 }
 
 impl BoardView {
-    /// The reverse of [`board`].
+    /// The reverse of [`board()`].
     pub fn read(&self) -> Result<Board, String> {
         let resource = |name: &str| RES_NAMES.iter().position(|r| *r == name).map(|r| r as u8);
         let fill = |x: &[u8]| x.try_into().map_err(|_| format!("a board has {N_HEX} hexes"));

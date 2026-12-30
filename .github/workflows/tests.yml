@@ -50,6 +50,9 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --release --workspace --all-targets --exclude longroad-wasm -- -D warnings
       - run: cargo clippy --release -p longroad-wasm --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo doc --no-deps -p longroad
+        env:
+          RUSTDOCFLAGS: -D warnings
       - run: pipx run ruff==0.17.8 check .
       - run: pipx run ruff==0.17.8 format --check .
       - run: python3 tools/links.py

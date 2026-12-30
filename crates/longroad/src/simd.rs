@@ -1,6 +1,6 @@
 //! Vector instructions behind one small trait.
 //!
-//! Hot loops are written once, generic over a [`Vector`], and compiled for every instruction
+//! Hot loops are written once, generic over a `Vector`, and compiled for every instruction
 //! set the target may have. On x86-64 the best one is picked at run time, so one binary runs
 //! everywhere and is fast everywhere. ARM (NEON) and WebAssembly (`simd128`) have one set each.
 
