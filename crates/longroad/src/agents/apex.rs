@@ -61,6 +61,7 @@ impl Default for TradeParams {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(default, deny_unknown_fields)]
 pub struct ApexParams {
+    /// For agents without nets. Nets go with the numbers that they learned with.
     pub race: RaceParams,
     pub trade: TradeParams,
     /// Plans kept at each step of the turn search, and steps of a plan.
@@ -79,7 +80,7 @@ pub struct ApexParams {
 impl Default for ApexParams {
     fn default() -> Self {
         ApexParams {
-            race: RaceParams::FITTED,
+            race: RaceParams::ALONE,
             trade: TradeParams::default(),
             beam: 8,
             depth: 5,
@@ -202,12 +203,16 @@ impl Apex {
 
     // ---------------------------------------------------------------- judging positions
 
+    fn race(&self, players: u8) -> &RaceParams {
+        if self.nets.seats(players).is_empty() { &self.params.race } else { &RaceParams::FITTED }
+    }
+
     /// Everybody's chance of winning as `me` sees it. `unseen` are the development cards `me` has
     /// not seen; with `turn_over`, what is left of the present turn does not count.
     pub fn chances(&self, s: &State, me: u8, unseen: &[u8; 5], turn_over: bool) -> [f32; 4] {
         let nets = self.nets.seats(s.n);
         if nets.is_empty() {
-            return self.params.race.eval(s, me, unseen, turn_over).p;
+            return self.race(s.n).eval(s, me, unseen, turn_over).p;
         }
         // The nets learned from positions before a roll, so a finished turn is judged there.
         if turn_over && s.phase == Phase::Main && s.cur == s.turn_player {
@@ -217,8 +222,7 @@ impl Apex {
                 return self.chances(&next, me, unseen, false);
             }
         }
-        // Always by the numbers that they learned with.
-        let race = RaceParams::FITTED.eval(s, me, unseen, turn_over);
+        let race = self.race(s.n).eval(s, me, unseen, turn_over);
         if s.is_over() {
             return race.p;
         }
@@ -240,7 +244,7 @@ impl Apex {
 
     /// `me`'s own chance by the race calculus alone, which is faster.
     fn quick_value(&self, s: &State, me: u8, unseen: &[u8; 5], turn_over: bool) -> f32 {
-        self.params.race.eval(s, me, unseen, turn_over).p[me as usize]
+        self.race(s.n).eval(s, me, unseen, turn_over).p[me as usize]
     }
 
     /// The average of `value` over the card that buying one from `s` would draw.
