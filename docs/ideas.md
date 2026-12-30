@@ -22,8 +22,8 @@ the others.
 an offer worth to the others, what does it give away, and when is it wise to accept nothing?
 
 **Openings in duels.** The first two settlements are where the policy is weakest: searching nothing
-but them is worth [9 points](results.md#what-the-parts-are-worth). A net that judges the board after
-a placement did better in our tests than one that picks the place.
+but them is worth [9 points](results.md#what-the-parts-are-worth), as much as searching all the rest.
+A net that judges the board after a placement did better in our tests than one that picks the place.
 
 **Moves that the policy never tries.** We played on from 500 decisions after every legal move. In 37%
 of them some move was better than the policy's favourite, and most of what there was to gain lay in
@@ -39,8 +39,8 @@ first without the second.
 0.8 points better after a short training, at 1.7 times the cost. We do not know where that ends.
 
 **Faster playouts.** A search spends nearly all of its time in the policy's forward pass, 0.07 ms a
-move. A smaller net for the playouts, coarser numbers, or many worlds in one batch on a graphics
-card would each buy more worlds, or deeper ones.
+move. A smaller net for the playouts, nets rounded to bytes as in self-play, or many worlds in one
+batch on a graphics card would each buy more worlds, or deeper ones.
 
 **Endgames.** In the last turns of a game the chance to win can be calculated instead of sampled.
 

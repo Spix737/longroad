@@ -7,23 +7,25 @@ Next to every number is the command that it comes from. The same command plays t
 your computer. ± is the 95% interval, and win rates are
 [without luck](evaluation.md#where-the-accuracy-comes-from).
 
+Numbers that are still being measured are shown as …
+
 ## Four players
 
 10 points, ordinary dice, and trades between the players.
 
 | Agent | Elo | Against three `apex` | Against three `race` |
 |---|---|---|---|
-| `apex` | {ladder4:apex} | 25% | {four_apex_race} |
-| `race` | {ladder4:race} | {four_race_apex} | 25% |
-| `race:beam=2,depth=2` | {ladder4:race:beam=2,depth=2} | {four_racebeam2depth2_apex} | {four_racebeam2depth2_race} |
-| `greedy` | {ladder4:greedy} | {four_greedy_apex} | {four_greedy_race} |
-| `random` | 0 | {four_random_apex} | {four_random_race} |
+| `apex` | … | 25% | … |
+| `race` | … | … | 25% |
+| `race:beam=2,depth=2` | … | … | … |
+| `greedy` | 0 | … | … |
+| `random` | … | … | … |
 
-25% would be equal. The first column comes from tables at which all of them met, the others from
-matches:
+25% would be equal. The Elo comes from tables at which all of them met, with `greedy` at 0. The other
+columns come from matches:
 
 ```sh
-longroad ladder apex race race:beam=2,depth=2 greedy random --tables 500
+longroad ladder apex race race:beam=2,depth=2 random greedy --tables 1000
 longroad match greedy apex --sets 250 --seed 1000000
 ```
 
@@ -45,16 +47,16 @@ and `AB:2` the strongest of its bots.
 
 | Agent | Elo | Against `policy` | Against `apex` |
 |---|---|---|---|
-| `search` | {ladder2:search} | 67.7% ± 3.2 | {duel_search_apex} |
-| `policy` | {ladder2:policy} | 50% | {duel_policy_apex} |
-| `policy:net=duel-free` | {ladder2:policy:net=duel-free} | {duel_policynetduel-free_policy} | {duel_policynetduel-free_apex} |
-| `apex` | {ladder2:apex} | {duel_apex_policy} | 50% |
-| `race` | {ladder2:race} | {duel_race_policy} | {duel_race_apex} |
-| `greedy` | {ladder2:greedy} | {duel_greedy_policy} | {duel_greedy_apex} |
-| `random` | 0 | {duel_random_policy} | {duel_random_apex} |
+| `search` | … | 67.7% ± 3.2 | … |
+| `policy` | … | 50% | … |
+| `policy:net=duel-free` | … | … | … |
+| `apex` | … | … | 50% |
+| `race` | … | … | … |
+| `greedy` | 0 | … | … |
+| `random` | … | … | … |
 
 ```sh
-longroad ladder search policy policy:net=duel-free apex race greedy random --duel --tables 300
+longroad ladder search policy policy:net=duel-free apex race random greedy --duel --tables 500
 longroad match apex policy --duel --sets 500 --seed 1000000
 longroad match search policy --duel --sets 200
 ```
@@ -67,14 +69,14 @@ Take something away from an agent, and let the rest of it play against the whole
 
 | Without | Won | Elo | Command |
 |---|---|---|---|
-| trading with the others | 8.6% ± 1.4 | −220 | `longroad match apex:trade.offers=0,trade.accept_margin=1 apex` |
-| its nets | {nonets} | {nonets:elo} | `longroad match apex:four= apex` |
+| trading with the others | 8.6% ± 1.4 | −220 | `longroad match apex:trade.offers=0,trade.accept_margin=1 apex --sets 250` |
+| its nets | … | … | `longroad match apex:four= apex --sets 250` |
 | counting the others' cards | 18.1% ± 1.8 | −72 | the program below |
 | three of its four nets | 21.6% ± 1.0 | −33 | `longroad match apex:four=apex-four-1 apex --sets 1000` |
 | looking at the next player's turn | 24.1% ± 1.0 | −9 | `longroad match apex:lookahead=0 apex --sets 1000` |
 
-Even with its simple trading, a player who does not trade has no chance among those who do. The look
-ahead costs half of the time and hardly helps.
+Trading is worth more than anything else here, although Apex does it in the simplest way. The look
+ahead takes a third of the time and hardly helps.
 
 ```python
 import longroad
@@ -96,7 +98,10 @@ print(longroad.match(blind, "apex", sets=250, seed=9000))
 |---|---|---|---|
 | always | 67.7% ± 3.2 | +129 | `longroad match search policy --duel --sets 200` |
 | only the first two settlements and roads | 58.7% ± 3.2 | +61 | `longroad match search:main.moves=1 policy --duel --sets 200` |
-| only what comes after them | {middle} | {middle:elo} | `longroad match search:opening.moves=1 policy --duel --sets 200` |
+| only what comes after them | 58.6% ± 3.1 | +60 | `longroad match search:opening.moves=1 policy --duel --sets 200` |
+
+The first two settlements are worth as much as everything after them, for less than a tenth of the
+time.
 
 ## Speed
 
@@ -104,11 +109,12 @@ On a Ryzen 5 9600X, an ordinary processor with six cores:
 
 | | |
 |---|---|
-| Games of random moves, four players | {speed:random1} a second on one core, {speed:random12} on all |
-| A decision of `policy` | {speed:policy} ms |
-| A decision of `apex` | {speed:apex} ms |
-| A decision of `search` | {speed:search} s |
-| Self-play for training, in duels | {speed:selfplay} games a second on all cores |
+| Games of random moves, four players | … a second on one core, … on all |
+| The same in Catanatron 3.3.0, in Python | … a second on one core |
+| A decision of `policy` | … ms |
+| A decision of `apex` | … ms |
+| A decision of `search` | … s |
+| Self-play for training, in duels | … games a second on all cores |
 
 `longroad bench` measures your computer.
 

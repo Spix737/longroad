@@ -49,7 +49,9 @@ setup as JSON such as `'{"players": 3}'`. We have not trained a graph net for fo
 python -m longroad_train.ppo runs/mine
 ```
 
-An iteration plays 8,192 duels and learns from them while the next ones are played. @@SPEED@@
+An iteration plays 8,192 duels and learns from them while the next ones are played. On a PC with a
+Ryzen 5 9600X and a GTX 1070 that takes a little over 20 seconds. The processor is what limits it:
+the graphics card is done after 14.
 
 The nets we ship came out of a chain of such runs. The last one had 3,408 iterations, that is 28
 million games, in 20 hours on that computer, and won 51.2% of 80,000 games against the net it
@@ -92,6 +94,10 @@ critic is used only in training and in searches, where the cards are known or ma
 expensive, so the decisions are drawn twice: first by how undecided the policy was, then by how hard
 each would push the policy. One that was kept with probability q counts 1/q, so what the policy
 learns stays the same on average. `--keep 0.5` is the share that the second draw leaves.
+
+**The games are played by rounded nets.** Their parameters are bytes, and self-play is a third faster.
+A rounded policy prefers another move in one decision of 200. That does no harm, because every
+decision is weighed by how much likelier the learning policy is to make it than the one that played.
 
 **The optimiser is SOAP** ([Vyas et al., 2024](https://arxiv.org/abs/2409.11321)). Together with the
 critic that sees all cards it won 50.4% of 200,000 games against Adam with a critic that does not,

@@ -78,10 +78,18 @@ print(game.winner, game.link())       # watch it in the browser
 
 ## How strong are they?
 
-@@LADDERS@@
+Elo, from tables at which every agent met all the others:
 
-Each agent met all the others, and Elo 0 is `random`. [Results](docs/results.md) has the details, and
-says how to add your bot.
+| Agent | Four players | Two players |
+|---|---|---|
+| `search` | | 906 |
+| `policy` | | 774 |
+| `apex` | 561 | 284 |
+| `race` | 240 | 82 |
+| `greedy` | 0 | 0 |
+| `random` | −1946 | −1725 |
+
+[Results](docs/results.md) has the details, and says how to add your bot.
 
 ## Documentation
 
