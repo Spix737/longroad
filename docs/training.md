@@ -40,8 +40,25 @@ This is what it did on four slow threads:
 It is not a good player yet: it won 18% of its games against `apex`. But you have seen the whole
 way, and the way to a good one is the same with more games, a bigger net and more time.
 
-To start from nothing, imitate the agent `random`. For another game, give `--setup classic`, or a
-setup as JSON such as `'{"players": 3}'`. We have not trained a graph net for four players yet.
+To start from nothing, imitate the agent `random`.
+
+## A net for tables of four
+
+`--setup classic` trains for four players, and a setup as JSON such as `'{"players": 3}'` for any
+other game:
+
+```sh
+python -m longroad_train.imitate runs/four --agent race --setup classic \
+    --games 1200 --rate 0.4 --width 32 --rounds 2
+python -m longroad_train.ppo runs/four-ppo --setup classic --policy runs/four/policy.safetensors \
+    --critic runs/four/critic.safetensors --iterations 30 --games 256 --lr 8e-4 \
+    --measure-every 10 --sets 100
+```
+
+This is all that we have tried, and it took seven and eleven minutes on three slow threads. After the
+first command the net won 16% ± 3 of its games against three `race`, and 32% ± 4 after the second.
+On a ladder with the other agents it is level with `race`, and needs 0.03 ms for a move instead of
+1.1. `apex` is still far better than both. What a larger net makes of more games, nobody knows yet.
 
 ## Going on from the duel agent
 
@@ -64,10 +81,12 @@ longroad test policy:net=runs/mine/policy.safetensors policy --duel --low 0 --hi
 `longroad test` plays until it is clear whether the new net is better
 ([how that works](evaluation.md)). What the log says while it runs:
 
-- **won X of Y against rivals**: a fifth of the games are against older versions. It should be
-  above half.
-- **KL**: how far an iteration moved the policy. With a good learning rate it is around 0.002 to
-  0.005. An iteration that goes beyond `--most-kl` is cut short.
+- **won X of Y against rivals**: a fifth of the games are against older versions. In duels it should
+  be above half. At a table for four a quarter would be equal, and a young net wins fewer: it draws
+  its moves by chance, while the first version always plays its favourite.
+- **KL**: how far an iteration moved the policy. In the run that made our nets it was around 0.001.
+  It drops after the first 100 steps, when the optimiser changes from Adam to SOAP. Small nets may
+  learn faster with a larger `--lr`. An iteration that goes beyond `--most-kl` is cut short.
 - **entropy**: how undecided the policy is. It should fall slowly and never to 0.
 - **critic explains**: the share of the outcomes that the critic foresees.
 - **against the first policy**: every 100 iterations, in 4,000 games. The numbers in between say
@@ -85,7 +104,9 @@ It is proximal policy optimisation, as in many textbooks, with some changes.
 stolen, the net `duel-luck` says how much better or worse than average the outcome was. The sum of
 that is taken away from the outcome that the policy learns from. It is zero on average, so the
 policy learns the same thing, from outcomes with much less noise. In our test the same games taught
-1.7 times as much. `--luck none` turns it off.
+1.7 times as much. `--luck none` turns it off. At larger tables it is off, and `--luck apex` turns it
+on. There the games take twice as long, and in [a short run](#a-net-for-tables-of-four) it made no
+difference.
 
 **The critic sees all cards**, the policy only its own and what is public. That is no peeking: the
 critic is used only in training and in searches, where the cards are known or made up.

@@ -36,7 +36,11 @@ def arguments(argv=None):
     p.add_argument("--iterations", type=int, default=2000)
     p.add_argument("--games", type=int, default=8192, help="games an iteration")
     p.add_argument("--seed", type=int, default=1_000_000_000, help="of the first game")
-    p.add_argument("--luck", default="duel-luck", help='the net that takes luck out of the training, or "none"')
+    p.add_argument(
+        "--luck",
+        help='who takes the luck out of the training: a luck net, "apex" for any number of players, or "none". '
+        "Usually it is duel-luck in duels, and nobody else",
+    )
     p.add_argument("--lam", type=float, default=0.8, help="lambda of the advantages")
     p.add_argument("--critic-lam", type=float, default=0.89, help="lambda of the critic's targets")
     p.add_argument("--keep", type=float, default=0.5, help="the share of decisions in the second draw")
@@ -78,8 +82,8 @@ class Trainer:
             raise SystemExit("the policy needs a net with a policy, and the critic one with a value")
         # What else a net can do would take part in nothing and only keep the optimiser waiting.
         self.policy.value = self.critic.policy = None
-        self.duel = longroad.Game(a.setup).setup["players"] == 2
-        self.luck = None if a.luck == "none" or not self.duel else a.luck
+        duel = longroad.Game(a.setup).setup["players"] == 2
+        self.luck = {None: "duel-luck" if duel else None, "none": None}.get(a.luck, a.luck)
         self.optimizer, self.critic_optimizer = Soap(self.policy, a.lr), Soap(self.critic, a.critic_lr)
         self.mean, self.critic_mean = Average(self.policy, a.average), Average(self.critic, a.critic_average)
         self.memory = []
@@ -218,17 +222,15 @@ class Trainer:
     def measure(self):
         """A match of the averaged policy against the first one."""
         longroad.add_net("now", self.mean.net.to_engine())
-        judge = "usual" if self.duel else None
         out = longroad.match(
             "policy:net=now",
             "policy:net=first",
             self.a.setup,
             sets=max(2, self.a.sets),
             seed=1,
-            judge=judge,
             threads=self.a.threads,
         )
-        best = out["adjusted"] or out["win_rate"]
+        best = out["adjusted"]
         self.log.say(
             f"against the first policy: {100 * best['value']:.2f}% ± {196 * best['error']:.2f} ({out['games']} games)"
         )

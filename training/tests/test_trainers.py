@@ -44,12 +44,14 @@ def test_imitation_then_self_play(tmp_path):
 
 
 def test_self_play_with_four_players(tmp_path):
-    first, second = tmp_path / "first", tmp_path / "second"
+    first, second, third = (tmp_path / x for x in ("first", "second", "third"))
     small = "--width 16 --rounds 1 --epochs 1 --batch 64"
     run(imitate, first, f"--agent random --setup classic --games 2 --rate 0.1 {small}")
     sizes = "--games 4 --critic-rows 128 --critic-batch 64 --steps 1 --sets 1"
     run(ppo, second, f"--setup classic --iterations 1 {sizes}", **nets(first))
-    assert len(lines(second)) == 1
+    # Without the luck, the critic has something else to learn from the same games.
+    run(ppo, third, f"--setup classic --iterations 1 {sizes} --luck apex", **nets(first))
+    assert lines(second)[0]["critic_loss"] != lines(third)[0]["critic_loss"]
 
 
 def test_a_luck_net(tmp_path):

@@ -8,10 +8,10 @@ everybody how it went, above all if it failed: open a
 
 Roughly in the order in which we would try them.
 
-**A graph net for four players.** We never got that far. What made the duel agent strong, a graph net
-that learns from itself and a search on top, is still to be tried at a table for four. Everything it
-needs is here: `python -m longroad_train.ppo --setup classic` ([training](training.md)). The one to
-beat is `apex`.
+**A graph net for four players.** What made the duel agent strong, a graph net that learns from itself
+and a search on top, has hardly been tried at a table for four. Our one attempt took 18 minutes on a
+processor and is already level with `race`, at a fortieth of the time for a move
+([how](training.md#a-net-for-tables-of-four)). The one to beat is `apex`.
 
 **A search for four players.** [`search`](../crates/longroad/src/search/mod.rs) counts what one side
 wins as what the other side loses. With four it needs a value for every seat, and a policy to play
