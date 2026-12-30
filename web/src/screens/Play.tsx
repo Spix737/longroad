@@ -603,11 +603,13 @@ function Ending({
     <div className="ending" role="status">
       <h1>{title}</h1>
       <p>{score}.</p>
-      {fate !== null && (
+      {me !== null && (
         <p>
-          {Math.abs(fate) < 3
-            ? 'Luck was even. Play decided this game.'
-            : `Dice and cards ${fate > 0 ? 'gave you' : 'cost you'} ${Math.abs(fate)}% of a win. The rest was play.`}
+          {fate === null
+            ? 'Adding up the luck…'
+            : Math.abs(fate) < 3
+              ? 'Luck was even. Play decided this game.'
+              : `Dice and cards ${fate > 0 ? 'gave you' : 'cost you'} ${Math.abs(fate)}% of a win. The rest was play.`}
         </p>
       )}
       <div className="row">

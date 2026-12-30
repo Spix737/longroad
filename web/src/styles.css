@@ -1740,13 +1740,15 @@ progress {
     height: 2.75rem;
   }
 
+  /* Each as wide as its word needs, and what is left in equal parts. */
   .actions {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(5, auto);
   }
 
   .build {
     width: 100%;
+    padding-inline: 0.2rem;
     font-size: 0.75rem;
   }
 
