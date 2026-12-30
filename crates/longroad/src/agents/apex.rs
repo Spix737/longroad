@@ -102,7 +102,7 @@ pub struct Committee {
 }
 
 impl Committee {
-    fn seats(&self, n: u8) -> &[Arc<ValueNet>] {
+    pub(crate) fn seats(&self, n: u8) -> &[Arc<ValueNet>] {
         if n == 2 && !self.two.is_empty() { &self.two } else { &self.four }
     }
 }
@@ -532,9 +532,10 @@ impl Apex {
                 have[r] += q[r] as u32;
             }
         }
+        let basket = &self.race(s.n).basket;
         let mut score = 0.0;
         for r in 0..5 {
-            score += pips[r] as f32 * self.params.race.basket[r];
+            score += pips[r] as f32 * basket[r];
             if pips[r] > 0 && have[r] == 0 {
                 score += 1.5;
             }

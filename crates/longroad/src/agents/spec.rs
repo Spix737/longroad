@@ -15,6 +15,7 @@ use super::{
     AgentFactory, Apex, ApexParams, Committee, GreedyAgent, Library, PolicyAgent, RandomAgent, SearchAgent, factory,
 };
 use crate::eval::luck::LuckJudge;
+use crate::eval::race::RaceParams;
 use crate::search::{SearchNets, SearchParams};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -160,6 +161,8 @@ pub fn options(kind: &str) -> Vec<(String, String)> {
     list(&usual.unwrap(), String::new(), &mut out);
     out.into_iter()
         .map(|(path, value)| (path.strip_prefix("params.").map_or(path.clone(), |p| p.into()), value))
+        // Without nets apex has those of race too.
+        .filter(|(path, _)| kind != "apex" || !path.starts_with("race."))
         .collect()
 }
 
@@ -184,6 +187,9 @@ pub fn apex(spec: &str, players: u8, library: &Library) -> Result<Apex, String> 
             } else {
                 Committee { four: nets(&o.four)?, ..Default::default() }
             };
+            if !nets.seats(players).is_empty() && o.params.race != RaceParams::default() {
+                return Err(named("race.* is for agents without nets, such as race".into()));
+            }
             Ok(Apex::new(o.params, nets))
         }
         _ => Err(format!("{spec:?} is neither apex nor race")),

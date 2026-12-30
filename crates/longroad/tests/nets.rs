@@ -237,6 +237,20 @@ fn a_leader_goes_on_building() {
     assert_eq!((1..=12).filter(won).count(), 12);
 }
 
+/// Nets read the race calculus as they learned it, so its options would change nothing.
+#[test]
+fn no_option_is_ignored() {
+    let lib = library();
+    for (name, players) in [("race:race.cv=1", 4), ("apex:four=,race.cv=1", 4), ("apex:two=,race.cv=1", 2)] {
+        assert!(spec::agent(name, players, &lib).is_ok(), "{name}");
+    }
+    for players in [2, 4] {
+        let e = spec::agent("apex:race.cv=1", players, &lib).err().unwrap();
+        assert!(e.contains("without nets"), "{e}");
+    }
+    assert!(spec::options("apex").iter().all(|(path, _)| !path.starts_with("race.")));
+}
+
 #[test]
 fn agents_play_whole_games_by_the_rules() {
     let lib = library();

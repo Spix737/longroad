@@ -55,7 +55,7 @@ export const LEVELS: Record<Game, Level[]> = {
       id: 'apex',
       name: 'Medium',
       agent: 'apex',
-      elo: 260,
+      elo: 250,
       about: 'Apex, the four-player agent, away from home.',
     },
     {
