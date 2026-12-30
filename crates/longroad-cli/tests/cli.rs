@@ -1,0 +1,59 @@
+//! The program from outside.
+
+use serde_json::Value;
+use std::process::{Command, Output};
+
+const PROGRAM: &str = env!("CARGO_BIN_EXE_longroad");
+
+fn run(args: &[&str]) -> Output {
+    Command::new(PROGRAM).args(args).output().unwrap()
+}
+
+fn json(args: &[&str]) -> Value {
+    let out = run(args);
+    assert!(out.status.success(), "{args:?}: {}", String::from_utf8_lossy(&out.stderr));
+    serde_json::from_slice(&out.stdout).unwrap()
+}
+
+/// The policy sees nothing but what is in a question, so asked through one it plays the same.
+#[test]
+fn an_agent_is_a_bot_too() {
+    let bot = format!("bot:\"{PROGRAM}\" bot policy");
+    let game = |second: &str| json(&["play", "policy", second, "--duel", "--seed", "3", "--json"])["moves"].clone();
+    let moves = game("policy");
+    assert!(moves.as_array().unwrap().len() > 100);
+    assert_eq!(game(&bot), moves);
+}
+
+#[test]
+fn a_match_as_json() {
+    let x = json(&["match", "greedy", "random", "--sets", "4", "--json"]);
+    assert_eq!(x["score"]["games"], 16);
+    assert!(x["score"]["win_rate"]["value"].as_f64().unwrap() > 0.5);
+}
+
+#[test]
+fn the_board_as_json() {
+    let x = json(&["geometry"]);
+    let count = |key: &str| x[key].as_array().unwrap().len();
+    assert_eq!((count("hexes"), count("vertices"), count("edges"), count("harbours")), (19, 54, 72, 9));
+    let of_the_examples = include_str!("../../../examples/geometry.json");
+    assert_eq!(x, serde_json::from_str::<Value>(of_the_examples).unwrap());
+}
+
+#[test]
+fn faults_are_explained() {
+    for (args, why) in [
+        (&["match", "apexx", "greedy"][..], "there is no agent"),
+        (&["match", "policy", "greedy"], "--duel"),
+        (&["match", "bot:no_such_program", "greedy"], "cannot start"),
+        (&["match", "apex:beam=x", "greedy"], "beam"),
+        (&["play", "greedy", "greedy", "--players", "3"], "3"),
+        (&["replay", "xyz"], "code"),
+    ] {
+        let out = run(args);
+        let text = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(1), "{args:?}: {text}");
+        assert!(text.starts_with("error: ") && text.contains(why), "{args:?}: {text}");
+    }
+}

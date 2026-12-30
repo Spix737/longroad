@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Longroad</title>
+  <path fill="#00694b" d="M16 .8l13.200 7.600v15.200L16 31.200 2.800 23.600V8.400z" />
+  <path fill="none" stroke="#fff" stroke-width="1.300" d="M16 3.300l11 6.350v12.700L16 28.700 5 22.350V9.650z" />
+  <path fill="#fff" d="M14.300 7h3.400l3.500 17.200-5.200 3-5.200-3z" />
+  <path fill="none" stroke="#00694b" stroke-width="1.500" d="M16 9v3m0 3.300v3.500m0 3.400v3.300" />
+</svg>

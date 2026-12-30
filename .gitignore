@@ -1,0 +1,41 @@
+# Private working area, never published
+.private/
+
+# Rust
+target/
+**/*.rs.bk
+*.pdb
+
+# Web
+node_modules/
+web/dist/
+web/engine/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv*/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Runs, logs and data
+runs/
+data/
+*.log
+*.jsonl
+!examples/**/*.jsonl
+!crates/**/tests/*.jsonl
+
+# Editors and systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*

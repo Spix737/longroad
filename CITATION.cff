@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+title: Longroad
+message: If you use Longroad in your work, please cite it like this.
+type: software
+abstract: >-
+  A fast simulator of the classic board game of settlements, roads and trading, strong agents for two
+  to four players, and tools to train and measure better ones.
+authors:
+  - given-names: Spyros
+    family-names: Babalitis
+repository-code: https://github.com/Spix737/longroad
+url: https://spix737.github.io/longroad/
+license: MIT
+version: 0.1.0
+date-released: "2026-12-30"

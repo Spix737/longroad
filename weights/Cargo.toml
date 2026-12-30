@@ -1,0 +1,16 @@
+[package]
+name = "longroad-weights"
+description = "The nets of the Longroad agents"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+homepage.workspace = true
+# The duel nets are CC-BY-NC-4.0 and the others MIT: see README.md.
+license = "MIT AND CC-BY-NC-4.0"
+
+[dependencies]
+longroad = { path = "../crates/longroad", version = "0.1.0" }
+
+[lints]
+workspace = true

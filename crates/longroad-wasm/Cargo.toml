@@ -1,0 +1,19 @@
+[package]
+name = "longroad-wasm"
+description = "The Longroad engine for web pages"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+longroad = { path = "../longroad" }
+
+[lints]
+workspace = true

@@ -1,0 +1,209 @@
+# Builds the programs and the Python packages, and makes a release of them when a tag like v0.2.0 is
+# pushed. Started by hand it only builds them.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The tag must be the version
+        if: github.ref_type == 'tag'
+        working-directory: .
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown && rustup default stable
+      - run: npm ci
+      - run: npm run engine
+      - run: npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: website
+          path: web/dist
+
+  programs:
+    name: Program for ${{ matrix.name }}
+    needs: website
+    strategy:
+      matrix:
+        include:
+          - name: windows-x64
+            system: windows-latest
+            targets: x86_64-pc-windows-msvc
+          # Built on an old Ubuntu, it also runs on other old systems.
+          - name: linux-x64
+            system: ubuntu-22.04
+            targets: x86_64-unknown-linux-gnu
+          - name: linux-arm64
+            system: ubuntu-22.04-arm
+            targets: aarch64-unknown-linux-gnu
+          - name: macos
+            system: macos-latest
+            targets: aarch64-apple-darwin x86_64-apple-darwin
+    runs-on: ${{ matrix.system }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGETS: ${{ matrix.targets }}
+      NAME: longroad-${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: website
+          path: web/dist
+      - name: Build
+        env:
+          # On Windows the C library goes into the program. Not every PC has it.
+          RUSTFLAGS: ${{ matrix.name == 'windows-x64' && '-C target-feature=+crt-static' || '' }}
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          for target in $TARGETS; do
+            rustup target add "$target"
+            cargo build --release --locked --target "$target"
+          done
+      - name: Pack
+        run: |
+          exe=""
+          [ "$RUNNER_OS" = Windows ] && exe=.exe
+          mkdir -p longroad/weights
+          if [ "$RUNNER_OS" = macOS ]; then
+            lipo -create -output longroad/longroad target/*-apple-darwin/release/longroad
+            codesign --force --sign - longroad/longroad
+          else
+            cp "target/$TARGETS/release/longroad$exe" longroad/
+          fi
+          cp -r README.md CHANGELOG.md CONTRIBUTING.md LICENSE THIRD_PARTY.txt docs examples longroad/
+          cp weights/README.md weights/LICENSE* longroad/weights/
+          if [ "$RUNNER_OS" = Windows ]; then
+            7z a "$NAME.zip" longroad
+          else
+            tar czf "$NAME.tar.gz" longroad
+          fi
+      - name: Try it
+        run: |
+          longroad/longroad --version
+          longroad/longroad match race greedy --sets 10
+          longroad/longroad serve --quiet --port 4321 &
+          sleep 3
+          curl -sf http://127.0.0.1:4321/ | grep -q Longroad
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: program-${{ matrix.name }}
+          path: ${{ env.NAME }}.*
+
+  packages:
+    name: Python package for ${{ matrix.name }}
+    strategy:
+      matrix:
+        include:
+          # One package does for all versions of Python from 3.10 on, whichever builds it. On Linux
+          # it is built in a container that has one under this name.
+          - name: windows-x64
+            system: windows-latest
+            target: x64
+            python: python
+          - name: linux-x64
+            system: ubuntu-latest
+            target: x86_64
+            python: python3.12
+          - name: linux-arm64
+            system: ubuntu-24.04-arm
+            target: aarch64
+            python: python3.12
+          - name: macos
+            system: macos-latest
+            target: universal2-apple-darwin
+            python: python
+    runs-on: ${{ matrix.system }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: The licences go into the package
+        shell: bash
+        run: |
+          cp LICENSE weights/LICENSE-CC-BY-NC-4.0.txt python/
+          cp THIRD_PARTY.txt python/longroad/
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          target: ${{ matrix.target }}
+          manylinux: auto
+          args: --release --out dist --interpreter ${{ matrix.python }}
+      - name: Try it
+        shell: bash
+        run: |
+          pip install numpy pytest
+          pip install longroad --no-index --find-links python/dist
+          cd python/tests && python -m pytest -q
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ matrix.name }}
+          path: python/dist
+
+  release:
+    needs: [programs, packages]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "p*-*"
+          path: files
+          merge-multiple: true
+      # Lets everybody check that a file was built here: gh attestation verify FILE --repo Spix737/longroad
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: files/*
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          {
+            awk -v title="## $version" '$0 == title {on = 1; next} /^## / {on = 0} on' CHANGELOG.md
+            cat .github/release.md
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" files/* --verify-tag --title "Longroad $version" --notes-file notes.md
+
+  # Once PyPI knows this workflow as a trusted publisher of `longroad`, set the variable
+  # PUBLISH_TO_PYPI of the repository to true.
+  pypi:
+    needs: release
+    if: github.ref_type == 'tag' && vars.PUBLISH_TO_PYPI == 'true'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

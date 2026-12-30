@@ -1,0 +1,7 @@
+contact_links:
+  - name: Questions, ideas and results
+    url: https://github.com/Spix737/longroad/discussions
+    about: Please use the discussions. Others can answer there too.
+  - name: Security
+    url: https://github.com/Spix737/longroad/security/advisories/new
+    about: Reports that only the maintainer can see.

@@ -1,0 +1,23 @@
+[workspace]
+resolver = "3"
+members = ["crates/longroad", "crates/longroad-cli", "crates/longroad-wasm", "python", "weights"]
+default-members = ["crates/longroad-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+repository = "https://github.com/Spix737/longroad"
+homepage = "https://spix737.github.io/longroad/"
+
+[workspace.lints.clippy]
+# Arrays are indexed by resource, seat or place all over the engine.
+needless_range_loop = "allow"
+type_complexity = "allow"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = false
