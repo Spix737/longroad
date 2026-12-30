@@ -9,7 +9,7 @@ Small programs to start from. Copy one and change it.
 | [`python/search_bot.py`](python/search_bot.py) | A bot that looks ahead with the engine: it tries its moves in games that could be going on. | 7 of 8 games against three `greedy` |
 | [`python/learn.py`](python/learn.py) | A net that learns from games against itself in three minutes, with PyTorch. | see its first lines |
 | [`python/gym_env.py`](python/gym_env.py) | An environment for [Gymnasium](https://gymnasium.farama.org), for learners that you already have. | 85% in short duels against `random`, after a few minutes with MaskablePPO |
-| [`own_agent.rs`](../crates/longroad/examples/own_agent.rs) | An agent in Rust that looks one move ahead. | 25.5% against three `greedy` |
+| [`own_agent.rs`](../crates/longroad/examples/own_agent.rs) | An agent in Rust that looks one move ahead. | 34% against three `greedy` |
 
 A game has four players here, so 25% is what an equal player wins.
 

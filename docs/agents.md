@@ -4,8 +4,8 @@
 |---|---|---|---|
 | `random` | 2-4 | Any legal move, but nine times in ten something to build if it can. | |
 | `greedy` | 2-4 | Builds the most valuable thing it can pay for. | about a microsecond |
-| `race` | 2-4 | Plans whole turns by the race calculus. No nets. | 1.2 ms |
-| `apex` | 2-4 | The same with value nets, and a look at the next turn. The strongest for three and four. | 3.3 ms |
+| `race` | 2-4 | Plans whole turns by the race calculus. No nets. | 1.1 ms |
+| `apex` | 2-4 | The same with value nets, and a look at the next turn. The strongest for three and four. | 2.9 ms |
 | `policy` | 2 | Plays the first thought of a graph net. | 0.07 ms |
 | `search` | 2 | The same net, and plays its ideas out. The strongest for two. | about 0.4 s |
 

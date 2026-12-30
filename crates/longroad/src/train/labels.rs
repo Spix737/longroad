@@ -4,6 +4,7 @@ use super::in_chunks;
 use crate::agents::apex::useful_trade;
 use crate::agents::{Agent, AgentFactory, Apex};
 use crate::arena::{ask, parallel_map, play_on};
+use crate::eval::race::RaceParams;
 use crate::eval::value::features;
 use crate::game::*;
 use crate::math::logf;
@@ -128,7 +129,8 @@ impl Labels<'_> {
                 let s = &x.game.state;
                 for &me in &x.lookers {
                     let o = observe(s, &x.game.ledger, me, &mut Rng::derive(x.seed, 0xFEA7));
-                    let race = self.judge.params().race.eval(&o.state, me, &o.unseen_dev, false);
+                    // As the agent does it for its nets, whoever is the judge.
+                    let race = RaceParams::FITTED.eval(&o.state, me, &o.unseen_dev, false);
                     out.features.extend(features(&o.state, me, &race, &o.unseen_dev).as_flattened());
                     out.race.extend(race.p.map(|p| logf(p.max(1e-5))));
                     out.target.extend(x.target);

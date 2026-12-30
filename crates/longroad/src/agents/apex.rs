@@ -200,10 +200,6 @@ impl Apex {
         self
     }
 
-    pub fn params(&self) -> &ApexParams {
-        &self.params
-    }
-
     // ---------------------------------------------------------------- judging positions
 
     /// Everybody's chance of winning as `me` sees it. `unseen` are the development cards `me` has
@@ -221,7 +217,8 @@ impl Apex {
                 return self.chances(&next, me, unseen, false);
             }
         }
-        let race = self.params.race.eval(s, me, unseen, turn_over);
+        // Always by the numbers that they learned with.
+        let race = RaceParams::FITTED.eval(s, me, unseen, turn_over);
         if s.is_over() {
             return race.p;
         }

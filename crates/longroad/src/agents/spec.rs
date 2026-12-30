@@ -15,6 +15,7 @@ use super::{
     AgentFactory, Apex, ApexParams, Committee, GreedyAgent, Library, PolicyAgent, RandomAgent, SearchAgent, factory,
 };
 use crate::eval::luck::LuckJudge;
+use crate::eval::race::RaceParams;
 use crate::search::{SearchNets, SearchParams};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -105,7 +106,7 @@ pub fn agent(spec: &str, players: u8, library: &Library) -> Result<AgentFactory,
 }
 
 fn usual_race() -> ApexParams {
-    ApexParams { lookahead: 0, ..Default::default() }
+    ApexParams { race: RaceParams::ALONE, lookahead: 0, ..Default::default() }
 }
 
 fn usual_apex() -> ApexOptions {

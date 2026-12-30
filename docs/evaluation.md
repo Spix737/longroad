@@ -89,7 +89,7 @@ are a matter of minutes for quick agents. For slow ones, use `test`.
 
 ## How we fooled ourselves
 
-All of these happened to us, and each cost days or weeks.
+All of these happened to us, and most of them cost days or weeks.
 
 **The opponent saw hidden cards.** For months our yardstick was a player whose look-ahead copied the
 whole game, the next development card included. It bought cards when the next one was a point. Here
@@ -108,6 +108,12 @@ with `--seed`, whether the news is good or bad.
 
 **One opponent.** Another way to choose the first settlements won one of our nets 8 more games in 100
 against one opponent, and none against another.
+
+**Only equal opponents.** We fitted the numbers of `race` to games between equals, and tested it in
+such games. Nobody saw that it stopped building once it was far ahead, because it took the lead for
+the win. A match against `random` shows it at once: a quarter of the duels never ended. What cured
+that won 5 more games in 100 against its equals too. So play somebody weak now and then, and look at
+the draws.
 
 **Results that did not repeat.** Python goes through sets in another order every time it starts. 48
 of 800 games against a Python bot ended differently from one run to the next. Longroad starts bots

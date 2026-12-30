@@ -227,6 +227,16 @@ fn a_search_is_the_same_on_any_number_of_threads() {
     }
 }
 
+/// Against somebody who hardly takes part, `race` once sat on its cards until the game was called
+/// off, because it took its lead for the win.
+#[test]
+fn a_leader_goes_on_building() {
+    let lib = library();
+    let [race, random] = ["race", "random"].map(|x| spec::agent(x, 2, &lib).unwrap());
+    let won = |seed: &u64| play_game(&mut [race(), random()], *seed, &Setup::DUEL).winner == Some(0);
+    assert_eq!((1..=12).filter(won).count(), 12);
+}
+
 #[test]
 fn agents_play_whole_games_by_the_rules() {
     let lib = library();

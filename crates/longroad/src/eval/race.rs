@@ -58,8 +58,11 @@ pub struct RaceParams {
     pub plan_steps: f32,
     /// Weight of harbours in the choice of sites.
     pub port_weight: f32,
-    /// Rolls the leader loses for each point above the average.
+    /// Rolls the leader loses for each point above the average. Negative: rolls that the lead
+    /// saves.
     pub leader_tax: f32,
+    /// A lead saves no more than this share of the rolls that are left. 0 for no limit.
+    pub lead_cap: f32,
     /// Cards in hand are worth this much less than buildings.
     pub hand_dep: f32,
     /// Chance that somebody takes an open site within 20 rolls.
@@ -92,12 +95,14 @@ impl RaceParams {
         plan_steps: 14.0,
         port_weight: 1.0,
         leader_tax: 0.0,
+        lead_cap: 0.0,
         hand_dep: 0.12,
         site_hazard: 0.15,
         end_sigma: 1.0,
     };
 
-    /// Fitted to the outcomes of 4-player games. Part of the value nets' inputs.
+    /// Fitted to the outcomes of 4-player games. The value nets read what they say, so they must
+    /// not change either.
     pub const FITTED: RaceParams = RaceParams {
         cv: 0.83960634,
         sd_floor: 20.942057,
@@ -119,15 +124,20 @@ impl RaceParams {
         plan_steps: 14.0,
         port_weight: 1.0,
         leader_tax: -4.0,
+        lead_cap: 0.0,
         hand_dep: 0.12,
         site_hazard: 0.0,
         end_sigma: 0.8824969,
     };
+
+    /// For agents without nets. By the fitted numbers a large lead saves more rolls than are left,
+    /// and whoever believes to have won already sees no difference between one plan and another.
+    pub const ALONE: RaceParams = RaceParams { lead_cap: 0.9, ..RaceParams::FITTED };
 }
 
 impl Default for RaceParams {
     fn default() -> Self {
-        RaceParams::FITTED
+        RaceParams::ALONE
     }
 }
 
@@ -524,7 +534,8 @@ impl RaceParams {
         if self.leader_tax != 0.0 {
             let mean = seats[..n].iter().map(|x| x.vp).sum::<f32>() / n as f32;
             for x in &mut seats[..n] {
-                x.finish += self.leader_tax * (x.vp - mean).max(0.0);
+                let rolls = self.leader_tax * (x.vp - mean).max(0.0);
+                x.finish += if self.lead_cap > 0.0 { rolls.max(-self.lead_cap * x.finish) } else { rolls };
             }
         }
         if self.end_sigma != 1.0 && seats[..n].iter().any(|x| x.vp >= 8.0) {

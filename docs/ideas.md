@@ -30,11 +30,17 @@ of them some move was better than the policy's favourite, and most of what there
 moves that it plays less than once in a thousand times. Self-play learns about a move by playing it,
 so it will not find these. What will?
 
-**Positions that nobody trains for.** `random` hardly takes part in a duel, and still 16 of 1,000
-games of `policy` against it are undecided after 600 turns, and 3 in 100 of those of `apex`. Both
-sit on their cities with a hand full of cards and end their turns, where `greedy` goes on and wins
-every time. None of the thousands of games between our stronger agents came to this. What else have
-they never seen, that a person will show them?
+**A better race calculus.** Its numbers were fitted to games for four up to 10 points. There `race`,
+which has nothing else, is far better than `greedy`, and in duels up to 15 points it is hardly better
+at all. A fit to duels could change that. It would help `apex` too, whose nets read what the calculus
+says. We found out late that the calculus gave a leader far too much credit
+([`lead_cap`](../crates/longroad/src/eval/race.rs)). `race` is 5 points better without this mistake,
+and the nets of `apex` still read the old numbers, because they learned with them.
+
+**Duels that never end.** 16 of 1,000 duels of `policy` against `random` are undecided after 600
+turns. It sits on its cities with a hand full of cards and ends its turn, again and again, where
+`greedy` goes on and wins. It learned from games against itself, and none of them came to this. What
+else has it not seen, that a person will show it?
 
 **Knowing the opponent.** In playouts the opponent plays like the agent itself. When we gave the
 search the opponent's true policy, it won 4.5 more games in 100. With one that was slightly wrong
