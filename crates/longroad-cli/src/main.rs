@@ -10,7 +10,7 @@ use longroad::game::{BoardKind, Setup};
 use std::sync::Mutex;
 
 #[derive(Parser)]
-#[command(version, about = "Play against the Longroad agents, and measure your own.", after_help = AFTER)]
+#[command(name = "longroad", version, about = "Play against the Longroad agents, and measure your own.", after_help = AFTER)]
 struct Cli {
     #[command(subcommand)]
     command: Option<Command>,

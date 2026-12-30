@@ -26,6 +26,12 @@ fn an_agent_is_a_bot_too() {
 }
 
 #[test]
+fn says_its_name() {
+    let out = run(&["--version"]).stdout;
+    assert_eq!(String::from_utf8_lossy(&out).trim(), concat!("longroad ", env!("CARGO_PKG_VERSION")));
+}
+
+#[test]
 fn a_match_as_json() {
     let x = json(&["match", "greedy", "random", "--sets", "4", "--json"]);
     assert_eq!(x["score"]["games"], 16);
