@@ -38,9 +38,9 @@ says. We found out late that the calculus gave a leader far too much credit
 and the nets of `apex` still read the old numbers, because they learned with them.
 
 **Duels that never end.** 16 of 1,000 duels of `policy` against `random` are undecided after 600
-turns. It sits on its cities with a hand full of cards and ends its turn, again and again, where
-`greedy` goes on and wins. It learned from games against itself, and none of them came to this. What
-else has it not seen, that a person will show it?
+turns. It has 11 to 14 of 15 points and lacks one resource, and for hundreds of turns it does not
+play the year of plenty in its hand. `greedy` wins from there. `policy` learned from games against
+itself, and none of them came to this. What else has it not seen, that a person will show it?
 
 **Knowing the opponent.** In playouts the opponent plays like the agent itself. When we gave the
 search the opponent's true policy, it won 4.5 more games in 100. With one that was slightly wrong
