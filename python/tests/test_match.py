@@ -66,6 +66,23 @@ def test_agents_are_listed():
             assert bot.choose(longroad.Game("duel", 1)).startswith("settlement")
 
 
+@pytest.mark.parametrize("name", ["random", "greedy", "race"])
+def test_an_agent_plays_the_same_game_again(name):
+    agent = longroad.Agent(name)
+
+    def play(moves):
+        game = longroad.Game("classic", seed=5)
+        while not game.over and len(game.moves) < moves:
+            game.play(agent.choose(game))
+        return game.moves
+
+    whole = play(10_000)
+    # Also after a game that was given up, whether early or late.
+    for moves in (3, 200):
+        assert play(moves) == whole[:moves]
+    assert play(10_000) == whole
+
+
 def test_agents_answer_questions_from_elsewhere():
     asked = []
 

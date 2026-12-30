@@ -91,16 +91,20 @@ pub fn judge(x: &Bound<'_, PyAny>, players: u8) -> PyResult<LuckJudge> {
 pub struct Agent {
     agent: Py<PyAny>,
     raised: Raised,
-    /// By game and seat, because some plan ahead.
-    live: Mutex<HashMap<(u64, u8, u8), Box<dyn Player>>>,
+    /// By game and seat, because some plan ahead. With the moves that had been made at their last
+    /// decision.
+    live: Mutex<HashMap<(u64, u8, u8), (usize, Box<dyn Player>)>>,
 }
 
 impl Agent {
-    /// The choice of the player with this key, who joins with `seed` if they are new.
+    /// The choice of the player with this key, who joins with `seed` if they are new. `at` is the
+    /// number of moves made. If it does not grow, the game has begun again. Without it the game is
+    /// still the same.
     fn act(
         &self,
         py: Python<'_>,
         key: (u64, u8, u8),
+        at: Option<usize>,
         seed: u64,
         seen: Observation,
         legal: Vec<Action>,
@@ -112,8 +116,8 @@ impl Agent {
         }
         let known = self.live.lock().unwrap().remove(&key);
         let mut player = match known {
-            Some(player) => player,
-            None => {
+            Some((last, player)) if at.is_none_or(|at| at > last) => player,
+            _ => {
                 let mut player = agent(self.agent.bind(py), key.2, &self.raised)?();
                 player.new_game(key.1, seed);
                 player
@@ -128,7 +132,7 @@ impl Agent {
         if live.len() >= MOST {
             live.clear();
         }
-        live.insert(key, player);
+        live.insert(key, (at.unwrap_or(0), player));
         // A match would play another move instead, but here nobody would notice.
         if !state.is_legal(&a) {
             return Err(bad(format!("{} chose {a}, which is not legal", name(self.agent.bind(py)))));
@@ -145,14 +149,15 @@ impl Agent {
     }
 
     /// The move for the seat to decide, as text. The agent sees only what that seat may see.
-    /// Several games can be played in turns, as long as their seeds differ.
+    /// Several games can be played in turns, as long as their seeds differ. The same game played
+    /// again gets the same moves.
     fn choose(&self, py: Python<'_>, game: &Game) -> PyResult<String> {
         let (now, at) = (game.now, game.moves.len());
         if now.state.is_over() {
             return Err(bad("the game is over"));
         }
         let (legal, seat, n) = (game.legal_moves(), now.state.cur, game.setup.players);
-        self.act(py, (game.seed, seat, n), bot_seed(game.seed, at), seen(&now, game.seed, at), legal)
+        self.act(py, (game.seed, seat, n), Some(at), bot_seed(game.seed, at), seen(&now, game.seed, at), legal)
     }
 
     /// The move for a position from another program. `question` is what bots are asked, see
@@ -160,7 +165,7 @@ impl Agent {
     fn answer(&self, py: Python<'_>, question: &Bound<'_, PyAny>) -> PyResult<String> {
         let question: Question = crate::convert::from_py(question)?;
         let (seen, legal) = question.read().map_err(bad)?;
-        self.act(py, (question.seed(), seen.me, seen.state.n), question.seed(), seen, legal)
+        self.act(py, (question.seed(), seen.me, seen.state.n), None, question.seed(), seen, legal)
     }
 
     fn __repr__(&self, py: Python<'_>) -> String {
