@@ -85,10 +85,10 @@ export const LEVELS: Record<Game, Level[]> = {
       id: 'race',
       name: 'Medium',
       agent: 'race',
-      elo: 320,
+      elo: 360,
       about: 'Plan whole turns by how fast they can win.',
     },
-    { id: 'apex', name: 'Hard', agent: 'apex', elo: 640, about: 'Apex: plans, trades and value nets.' },
+    { id: 'apex', name: 'Hard', agent: 'apex', elo: 590, about: 'Apex: plans, trades and value nets.' },
   ],
 }
 
