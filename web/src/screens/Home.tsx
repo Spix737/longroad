@@ -144,8 +144,8 @@ for line in sys.stdin:
 longroad test  "bot:python my_bot.py" "bot:python my_old_bot.py"`}</code>
           </pre>
           <p>
-            The nets, the training code and what we learned on the way are all there. So is a list of ideas
-            nobody has tried yet.
+            The nets, the training code and what we learned on the way are all there. So is a list of what
+            to try next.
           </p>
           <nav className="row" aria-label="For developers">
             <a href={`${REPO}/blob/main/docs/bots.md`}>Write a bot</a>

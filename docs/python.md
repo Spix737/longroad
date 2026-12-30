@@ -103,9 +103,14 @@ after = env.step(chosen)                    # over, outcome, turns, luck
 
 ```python
 net = longroad.Net("duel-policy")           # one of longroad.nets(), or a .safetensors file
-net.arrays()                                # the parameters, with PyTorch's names
-longroad.add_net("mine", longroad.Net.from_arrays(arrays, notes))
+arrays = net.arrays()                       # the parameters, with PyTorch's names
+...                                         # change them, or train them
+mine = longroad.Net.from_arrays(arrays, net.notes)
+longroad.add_net("mine", mine)
 longroad.match("policy:net=mine", "policy", "duel")
 ```
+
+The notes say which kind of net it is, for how many players, by whom and under which licence. Change
+them with the net.
 
 [`training/longroad_train/nets.py`](../training/longroad_train/nets.py) has the same nets in PyTorch.

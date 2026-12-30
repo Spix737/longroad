@@ -114,8 +114,8 @@ On a Ryzen 5 9600X, an ordinary processor with six cores:
 
 ## Other strong programs
 
-There are others, and [HexN](https://hexn.brsm.dev) is probably the strongest of all. How the agents
-here would do against it has not been measured.
+There are others, and [HexN](https://hexn.brsm.dev) is probably the strongest of all. We have no
+reliable numbers on how the agents here would do against it.
 
 ## Add yours
 

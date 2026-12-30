@@ -27,7 +27,7 @@ others can take it further, and need not begin by writing a simulator.
 - **[Measuring that you can trust](docs/evaluation.md).** Everybody plays with the same dice, luck is
   taken out of the results, and a test stops when the answer is clear.
 - **[Training](docs/training.md)** by self-play in PyTorch, on an ordinary PC with one graphics card.
-- **[What worked and what did not](docs/ideas.md)**, and what nobody has tried yet.
+- **[What worked and what did not](docs/ideas.md)**, and what is still to try.
 
 ## Start here
 
@@ -49,7 +49,7 @@ Then see how it does, and play against it:
 
 ```sh
 longroad match "bot:python my_bot.py" random        # 25%: no worse than the three others
-longroad match "bot:python my_bot.py" greedy        # 1%: there is something to do
+longroad match "bot:python my_bot.py" greedy        # below 1%: there is something to do
 longroad serve --bot mine="bot:python my_bot.py"
 ```
 

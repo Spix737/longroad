@@ -8,10 +8,10 @@ everybody how it went, above all if it failed: open a
 
 Roughly in the order in which we would try them.
 
-**A graph net for four players.** Nobody has trained one yet. What made the duel agent strong, a
-graph net that learns from itself and a search on top, has never been tried at a table for four.
-Everything it needs is here: `python -m longroad_train.ppo --setup classic` ([training](training.md)).
-The one to beat is `apex`.
+**A graph net for four players.** We never got that far. What made the duel agent strong, a graph net
+that learns from itself and a search on top, is still to be tried at a table for four. Everything it
+needs is here: `python -m longroad_train.ppo --setup classic` ([training](training.md)). The one to
+beat is `apex`.
 
 **A search for four players.** [`search`](../crates/longroad/src/search/mod.rs) counts what one side
 wins as what the other side loses. With four it needs a value for every seat, and a policy to play
@@ -22,8 +22,8 @@ the others.
 an offer worth to the others, what does it give away, and when is it wise to accept nothing?
 
 **Openings in duels.** The first two settlements are where the policy is weakest: searching nothing
-but them was worth 4 to 8 points to our earlier nets. A net that judges the board after a placement
-did better in our tests than one that picks the place.
+but them is worth [9 points](results.md#what-the-parts-are-worth). A net that judges the board after
+a placement did better in our tests than one that picks the place.
 
 **Moves that the policy never tries.** We played on from 500 decisions after every legal move. In 37%
 of them some move was better than the policy's favourite, and most of what there was to gain lay in

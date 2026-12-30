@@ -41,7 +41,7 @@ It is not a good player yet: it won 18% of its games against `apex`. But you hav
 way, and the way to a good one is the same with more games, a bigger net and more time.
 
 To start from nothing, imitate the agent `random`. For another game, give `--setup classic`, or a
-setup as JSON such as `'{"players": 3}'`. Nobody has trained a good graph net for four players yet.
+setup as JSON such as `'{"players": 3}'`. We have not trained a graph net for four players yet.
 
 ## Going on from the duel agent
 
