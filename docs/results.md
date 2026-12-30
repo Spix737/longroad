@@ -15,11 +15,11 @@ Numbers that are still being measured are shown as …
 
 | Agent | Elo | Against three `apex` | Against three `race` |
 |---|---|---|---|
-| `apex` | … | 25% | … |
-| `race` | … | … | 25% |
-| `race:beam=2,depth=2` | … | … | … |
+| `apex` | 554 ± 25 | 25% | … |
+| `race` | 239 ± 27 | … | 25% |
+| `race:beam=2,depth=2` | 140 ± 26 | … | … |
 | `greedy` | 0 | … | … |
-| `random` | … | … | … |
+| `random` | never won | … | … |
 
 25% would be equal. The Elo comes from tables at which all of them met, with `greedy` at 0. The other
 columns come from matches:
@@ -53,7 +53,7 @@ and `AB:2` the strongest of its bots.
 | `apex` | … | … | 50% |
 | `race` | … | … | … |
 | `greedy` | 0 | … | … |
-| `random` | … | … | … |
+| `random` | never won | … | … |
 
 ```sh
 longroad ladder search policy policy:net=duel-free apex race random greedy --duel --tables 500

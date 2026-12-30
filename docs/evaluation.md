@@ -32,6 +32,9 @@ yes: policy is better
 longroad ladder apex race "bot:python my_bot.py" greedy
 ```
 
+The last one named gets Elo 0. An agent that never wins gets no rating, because nobody can say how
+far below the others it is. So give the ladder small steps.
+
 All of them take `--duel`, `--players`, and the [rules](rules.md) of the table. Python has the first
 one as `longroad.match`.
 

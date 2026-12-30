@@ -6,7 +6,7 @@ use longroad::agents::{AgentFactory, Library, spec};
 use longroad::arena::{Duplicate, Match, default_threads, parallel_map, play_rotations};
 use longroad::eval::luck::LuckJudge;
 use longroad::game::{Rng, Setup};
-use longroad::stats::{Estimate, Sample, Score, Sprt, Verdict, elo, ratings};
+use longroad::stats::{Estimate, Ratings, Sample, Score, Sprt, Verdict, elo};
 use std::io::{IsTerminal, Write};
 use std::ops::ControlFlow;
 use std::path::PathBuf;
@@ -52,6 +52,7 @@ pub struct TestArgs {
 
 #[derive(Args)]
 pub struct LadderArgs {
+    /// Two or more. The last one gets Elo 0
     #[arg(required = true, num_args = 2..)]
     agents: Vec<String>,
     #[command(flatten)]
@@ -249,27 +250,27 @@ pub fn ladder(args: LadderArgs, library: &Library) -> Result<(), String> {
             .collect();
         games
     });
-    // The last one named is the anchor.
-    let rate = |games: &[(Vec<usize>, usize)]| ratings(k, games, k - 1);
     let all: Vec<_> = tables.iter().flatten().cloned().collect();
-    let rating = rate(&all);
+    let ratings = Ratings::of(k, &all);
     // Errors from tables drawn again and again.
     let mut rng = Rng::new(args.seed);
     let mut spread = vec![Sample::default(); k];
     for _ in 0..100 {
         let games: Vec<_> =
             (0..tables.len()).flat_map(|_| tables[rng.below(tables.len() as u32) as usize].clone()).collect();
-        rate(&games).iter().zip(&mut spread).for_each(|(x, s)| s.add(*x));
+        ratings.redraw(&games).iter().zip(&mut spread).for_each(|(x, s)| s.add(*x));
     }
     let mut order: Vec<usize> = (0..k).collect();
-    order.sort_by(|&a, &b| rating[b].total_cmp(&rating[a]));
+    order.sort_by(|&a, &b| ratings.elo[b].total_cmp(&ratings.elo[a]));
     let rows: Vec<_> = order
         .iter()
         .map(|&i| {
             let (played, won) = all
                 .iter()
                 .fold((0, 0), |(p, w), g| (p + g.0.iter().filter(|&&x| x == i).count(), w + (g.1 == i) as usize));
-            (&args.agents[i], rating[i], spread[i].variance().sqrt(), played, won)
+            // Who has won nothing against the rated ones, or everything, has no rating.
+            let elo = Some(ratings.elo[i]).filter(|x| x.is_finite());
+            (&args.agents[i], elo, elo.map(|_| spread[i].variance().sqrt()), played, won)
         })
         .collect();
     if args.json {
@@ -284,17 +285,17 @@ pub fn ladder(args: LadderArgs, library: &Library) -> Result<(), String> {
     println!("{:wide$}  {:>6}  {:>5}  {:>7}  {:>6}", "agent", "Elo", "±", "seats", "wins");
     for (name, elo, error, played, won) in rows {
         println!(
-            "{name:wide$}  {elo:>+6.0}  {:>5.0}  {played:>7}  {:>5.1}%",
-            1.96 * error,
+            "{name:wide$}  {:>6}  {:>5}  {played:>7}  {:>5.1}%",
+            elo.map_or("-".into(), |x| format!("{x:+.0}")),
+            error.map_or("-".into(), |x| format!("{:.0}", 1.96 * x)),
             100.0 * won as f64 / played.max(1) as f64
         );
     }
-    println!(
-        "{} games in {}. Elo 0 is {}, the last one named.",
-        args.tables * n,
-        time(start.elapsed()),
-        args.agents[k - 1]
-    );
+    println!("{} games in {}. Elo 0 is {}.", args.tables * n, time(start.elapsed()), args.agents[ratings.anchor]);
+    for (name, elo) in args.agents.iter().zip(&ratings.elo).filter(|(_, elo)| elo.is_infinite()) {
+        let won = if *elo > 0.0 { "everything" } else { "nothing" };
+        println!("{name} has won {won} against those with a rating, so it could be any distance away.");
+    }
     Ok(())
 }
 

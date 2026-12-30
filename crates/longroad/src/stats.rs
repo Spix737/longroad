@@ -5,6 +5,7 @@
 
 use crate::arena::Duplicate;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// Numbers seen so far.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -196,24 +197,92 @@ impl Sprt {
     }
 }
 
-/// Elo ratings from games of any size, by who sat in and who won, with `anchor` at 0. The model
-/// is that of [`elo`]; Hunter's method fits it. Half a win against a player of strength 1 is
-/// added for everyone, so that nobody's rating is infinite.
-pub fn ratings(players: usize, games: &[(Vec<usize>, usize)], anchor: usize) -> Vec<f64> {
-    let mut wins = vec![0.5; players];
-    games.iter().for_each(|(_, w)| wins[*w] += 1.0);
-    let mut g = vec![1.0; players];
-    for _ in 0..500 {
-        let mut chances: Vec<f64> = g.iter().map(|g| 1.0 / (g + 1.0)).collect();
-        for (seats, _) in games {
-            let total: f64 = seats.iter().map(|&i| g[i]).sum();
-            seats.iter().for_each(|&i| chances[i] += 1.0 / total);
+/// A game for [`Ratings`]: who sat in, and who won.
+pub type Seated = (Vec<usize>, usize);
+
+/// Elo ratings from games of any size. The model is that of [`elo`].
+pub struct Ratings {
+    /// Of every player. Infinite for whoever has won all games against those with a rating, and
+    /// minus infinite for whoever has won none: they could be any distance away.
+    pub elo: Vec<f64>,
+    /// Who is at 0: the last one whose rating is finite.
+    pub anchor: usize,
+}
+
+impl Ratings {
+    pub fn of(players: usize, games: &[Seated]) -> Ratings {
+        let rated = comparable(players, games);
+        let anchor = rated.iter().rposition(|&x| x).expect("at least one player");
+        let mut elo = fit(games, &rated, anchor);
+        for i in (0..players).filter(|&i| !rated[i]) {
+            let won = games.iter().any(|(seats, winner)| *winner == i && seats.iter().any(|&j| rated[j]));
+            elo[i] = if won { f64::INFINITY } else { f64::NEG_INFINITY };
         }
-        (0..players).for_each(|i| g[i] = wins[i] / chances[i]);
-        let a = g[anchor];
-        g.iter_mut().for_each(|x| *x /= a);
+        Ratings { elo, anchor }
     }
-    g.iter().map(|x| 400.0 * x.log10()).collect()
+
+    /// The finite ratings from another draw of the games. Many of them show how far off the ratings
+    /// may be.
+    pub fn redraw(&self, games: &[Seated]) -> Vec<f64> {
+        fit(games, &self.elo.iter().map(|x| x.is_finite()).collect::<Vec<_>>(), self.anchor)
+    }
+}
+
+/// The largest group of players in which each has won and lost against the others, or against
+/// somebody who has against somebody else, and so on. Only their distances can be told. If nobody
+/// has done both, it is one player, and rather one that has won something.
+fn comparable(players: usize, games: &[Seated]) -> Vec<bool> {
+    let mut beat = vec![vec![false; players]; players];
+    for (seats, winner) in games {
+        seats.iter().for_each(|&i| beat[*winner][i] = true);
+    }
+    for k in 0..players {
+        for i in 0..players {
+            for j in 0..players {
+                beat[i][j] |= beat[i][k] && beat[k][j];
+            }
+        }
+    }
+    let group = |i: usize| (0..players).map(|j| i == j || (beat[i][j] && beat[j][i])).collect::<Vec<bool>>();
+    let size = |i: usize| group(i).iter().filter(|&&x| x).count();
+    // Winners sit at their own tables, so whoever has won has beaten themselves.
+    (0..players).max_by_key(|&i| (size(i), beat[i][i])).map(group).unwrap_or_default()
+}
+
+/// Hunter's method, among the players that are `rated`. The others win all games against them or
+/// none, and so say nothing about them. Everybody is given a draw against an average player, so
+/// that a small draw of the games has a solution too.
+fn fit(games: &[Seated], rated: &[bool], anchor: usize) -> Vec<f64> {
+    let mut wins = vec![0.5; rated.len()];
+    let mut tables: BTreeMap<Vec<usize>, f64> = BTreeMap::new();
+    for (seats, winner) in games.iter().filter(|(_, winner)| rated[*winner]) {
+        wins[*winner] += 1.0;
+        let mut seats: Vec<usize> = seats.iter().copied().filter(|&i| rated[i]).collect();
+        seats.sort_unstable();
+        *tables.entry(seats).or_default() += 1.0;
+    }
+    let who: Vec<usize> = (0..rated.len()).filter(|&i| rated[i]).collect();
+    // Logarithms of the strengths, with their mean at 0.
+    let mut strength = vec![0.0f64; rated.len()];
+    for _ in 0..10_000 {
+        let g: Vec<f64> = strength.iter().map(|x| x.exp()).collect();
+        let mut chances: Vec<f64> = g.iter().map(|g| 1.0 / (g + 1.0)).collect();
+        for (seats, games) in &tables {
+            let total: f64 = seats.iter().map(|&i| g[i]).sum();
+            seats.iter().for_each(|&i| chances[i] += games / total);
+        }
+        let next: Vec<f64> = who.iter().map(|&i| (wins[i] / chances[i]).ln()).collect();
+        let mean = next.iter().sum::<f64>() / who.len() as f64;
+        let mut change = 0.0f64;
+        for (&i, x) in who.iter().zip(next) {
+            change = change.max((x - mean - strength[i]).abs());
+            strength[i] = x - mean;
+        }
+        if change < 1e-9 {
+            break;
+        }
+    }
+    strength.iter().map(|x| 400.0 * (x - strength[anchor]) / std::f64::consts::LN_10).collect()
 }
 
 #[cfg(test)]
@@ -259,26 +328,63 @@ mod tests {
         }
     }
 
-    #[test]
-    fn ratings_find_the_order() {
-        let truth = [1.0, 2.0, 4.0, 0.5, 1.5];
+    /// Games of four, by the model itself, among players of these strengths.
+    fn games(truth: &[f64], n: usize) -> Vec<(Vec<usize>, usize)> {
         let mut rng = Rng::new(3);
-        let games: Vec<(Vec<usize>, usize)> = (0..4000)
+        (0..n)
             .map(|_| {
-                let mut seats: Vec<usize> = (0..5).collect();
+                let mut seats: Vec<usize> = (0..truth.len()).collect();
                 rng.shuffle(&mut seats);
                 seats.truncate(4);
                 let mut x = rng.f64() * seats.iter().map(|&i| truth[i]).sum::<f64>();
                 let winner = seats.iter().copied().find(|&i| {
                     x -= truth[i];
-                    x <= 0.0
+                    truth[i] > 0.0 && x <= 0.0
                 });
                 let last = seats[3];
                 (seats, winner.unwrap_or(last))
             })
-            .collect();
-        for (found, g) in ratings(5, &games, 0).iter().zip(truth) {
-            assert!((found - 400.0 * f64::log10(g)).abs() < 40.0);
+            .collect()
+    }
+
+    #[test]
+    fn ratings_find_the_order() {
+        let truth = [1.0, 2.0, 4.0, 0.5, 1.5];
+        let found = Ratings::of(5, &games(&truth, 4000));
+        assert_eq!(found.anchor, 4);
+        for (found, g) in found.elo.iter().zip(truth) {
+            assert!((found - 400.0 * f64::log10(g / 1.5)).abs() < 40.0);
         }
+    }
+
+    /// Who never wins may be any distance away. That must not disturb the others, wherever it is
+    /// named, and least of all when it is named last.
+    #[test]
+    fn no_rating_without_wins() {
+        let found = Ratings::of(5, &games(&[4.0, 2.0, 1.0, 1.0, 0.0], 4000));
+        assert_eq!(found.elo[4], f64::NEG_INFINITY);
+        assert_eq!((found.anchor, found.elo[3]), (3, 0.0));
+        for (found, g) in found.elo.iter().zip([4.0, 2.0, 1.0, 1.0]) {
+            assert!((found - 400.0 * f64::log10(g)).abs() < 40.0, "{found} for {g}");
+        }
+    }
+
+    #[test]
+    fn no_rating_without_losses() {
+        // Player 0 wins all its games, and player 3 only against player 4, who wins nothing.
+        let mut all = vec![(vec![3, 4], 3); 9];
+        for (a, b, wins, of) in [(0, 1, 9, 9), (0, 2, 9, 9), (1, 2, 6, 9), (1, 3, 9, 9), (2, 3, 9, 9)] {
+            all.extend((0..of).map(|i| (vec![a, b], if i < wins { a } else { b })));
+        }
+        let found = Ratings::of(5, &all);
+        assert_eq!((found.elo[0], found.elo[3], found.elo[4]), (f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY));
+        assert_eq!((found.anchor, found.elo[2]), (2, 0.0));
+        // Six wins to three are 120 Elo, and a little less with the draw that everybody is given.
+        assert!((90.0..121.0).contains(&found.elo[1]), "{}", found.elo[1]);
+        // With nobody to compare, 0 is somebody who has won.
+        assert_eq!(Ratings::of(2, &[(vec![0, 1], 0)]).elo, [0.0, f64::NEG_INFINITY]);
+        let in_line = [(vec![0, 1], 0), (vec![0, 2], 0), (vec![1, 2], 1)];
+        assert_eq!(Ratings::of(3, &in_line).elo, [f64::INFINITY, 0.0, f64::NEG_INFINITY]);
+        assert_eq!(Ratings::of(2, &[]).elo[1], 0.0);
     }
 }

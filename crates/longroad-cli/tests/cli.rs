@@ -38,6 +38,14 @@ fn a_match_as_json() {
     assert!(x["score"]["win_rate"]["value"].as_f64().unwrap() > 0.5);
 }
 
+/// Nobody can say how far away an agent is that never wins.
+#[test]
+fn a_ladder_as_json() {
+    let x = json(&["ladder", "greedy", "random", "--duel", "--tables", "10", "--json"]);
+    let agents: Vec<_> = x["agents"].as_array().unwrap().iter().map(|a| (&a["agent"], &a["elo"], &a["wins"])).collect();
+    assert_eq!(agents, [(&"greedy".into(), &0.0.into(), &20.into()), (&"random".into(), &Value::Null, &0.into())]);
+}
+
 #[test]
 fn the_board_as_json() {
     let x = json(&["geometry"]);

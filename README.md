@@ -84,10 +84,10 @@ Elo, from tables at which every agent met all the others:
 |---|---|---|
 | `search` | | 906 |
 | `policy` | | 774 |
-| `apex` | 561 | 284 |
-| `race` | 240 | 82 |
+| `apex` | 554 | 284 |
+| `race` | 239 | 82 |
 | `greedy` | 0 | 0 |
-| `random` | −1946 | −1725 |
+| `random` | never won | never won |
 
 [Results](docs/results.md) has the details, and says how to add your bot.
 
