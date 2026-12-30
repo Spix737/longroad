@@ -65,6 +65,10 @@ page comes from `longroad serve`, the same requests go to the local program inst
 | `src/game` | A game at the table, levels, rating, review, what is stored in the browser. |
 | `src/board`, `src/ui`, `src/screens` | What you see. |
 
+Every push to `main` publishes the website on GitHub Pages. A fork does the same once you choose
+*GitHub Actions* as the source under *Settings, Pages*, so you can put your own agents online, free
+of charge. `web/dist` runs from any other web server too, in any folder.
+
 ## Building
 
 You need [Rust](https://rustup.rs) 1.89 or newer. For the website also [Node](https://nodejs.org) 22
