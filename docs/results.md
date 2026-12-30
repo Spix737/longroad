@@ -8,19 +8,17 @@ your computer. ± is the 95% interval. Win rates are
 [without luck](evaluation.md#where-the-accuracy-comes-from), except in very uneven matches, where
 simply counting is surer.
 
-Numbers that are still being measured are shown as …
-
 ## Four players
 
 10 points, ordinary dice, and trades between the players.
 
 | Agent | Elo | Against three `apex` | Against three `race` |
 |---|---|---|---|
-| `apex` | … | 25% | 68.7% ± 2.2 |
-| `race` | … | 6.7% ± 1.5 | 25% |
-| `race:beam=2,depth=2` | … | … | … |
-| `greedy` | 0 | … | … |
-| `random` | never won | … | … |
+| `apex` | 578 ± 30 | 25% | 63.0% ± 2.3 |
+| `race` | 327 ± 33 | 10.1% ± 1.7 | 25% |
+| `race:beam=2,depth=2` | 255 ± 33 | 5.0% ± 1.3 | 16.6% ± 1.6 |
+| `greedy` | 0 | 0.7% ± 0.5 | 7.0% ± 1.4 |
+| `random` | never won | 0% | 0% |
 
 25% would be equal. The Elo comes from tables at which all of them met, with `greedy` at 0. The other
 columns come from matches:
@@ -48,13 +46,13 @@ and `AB:2` the strongest of its bots.
 
 | Agent | Elo | Against `policy` | Against `apex` |
 |---|---|---|---|
-| `search` | 770 ± 41 | 67.7% ± 3.2 | … |
-| `policy` | 641 ± 32 | 50% | 93.0% ± 1.5 |
-| `policy:net=duel-free` | 486 ± 28 | 29.5% ± 2.0 | 80.9% ± 2.2 |
-| `apex` | 255 ± 22 | 7.0% ± 1.5 | 50% |
-| `race` | 7 ± 21 | 2.1% ± 0.9 | 19.5% ± 2.3 |
+| `search` | 767 ± 40 | 67.7% ± 3.2 | 94.0% ± 3.5 |
+| `policy` | 638 ± 31 | 50% | 93.0% ± 1.5 |
+| `policy:net=duel-free` | 487 ± 27 | 29.5% ± 2.0 | 80.9% ± 2.2 |
+| `apex` | 253 ± 22 | 7.0% ± 1.5 | 50% |
+| `race` | 39 ± 20 | 2.7% ± 1.0 | 23.0% ± 2.4 |
 | `greedy` | 0 | 2.0% ± 0.9 | 22.4% ± 2.5 |
-| `random` | −709 ± 79 | 0.7% ± 0.4 | 1.4% ± 0.5 |
+| `random` | −867 ± 111 | 0.7% ± 0.4 | 1.4% ± 0.5 |
 
 ```sh
 longroad ladder policy policy:net=duel-free apex race random greedy --duel --tables 5000
@@ -73,13 +71,13 @@ Take something away from an agent, and let the rest of it play against the whole
 | Without | Won | Elo | Command |
 |---|---|---|---|
 | trading with the others | 8.6% ± 1.4 | −220 | `longroad match apex:trade.offers=0,trade.accept_margin=1 apex --sets 250` |
-| its nets | … | … | `longroad match apex:four= apex --sets 250` |
+| its nets | 10.9% ± 1.7 | −173 | `longroad match apex:four= apex --sets 250` |
 | counting the others' cards | 18.1% ± 1.8 | −72 | the program below |
 | three of its four nets | 21.6% ± 1.0 | −33 | `longroad match apex:four=apex-four-1 apex --sets 1000` |
 | looking at the next player's turn | 24.1% ± 1.0 | −9 | `longroad match apex:lookahead=0 apex --sets 1000` |
 
-Trading is worth more than anything else here, although Apex does it in the simplest way. The look
-ahead takes a third of the time and hardly helps.
+Trading is worth at least as much as all the nets, although Apex does it in the simplest way. The
+look ahead takes nearly half of the time and hardly helps.
 
 ```python
 import longroad
@@ -113,11 +111,11 @@ On a Ryzen 5 9600X, an ordinary processor with six cores:
 | | |
 |---|---|
 | Games of random moves, four players | 10,000 a second on one core, 75,000 on all |
-| The same in Catanatron 3.3.0, in Python | 50 a second on one core |
+| The same in Catanatron 3.3.0, in Python | 55 a second on one core |
 | A decision of `policy` | 0.07 ms |
-| A decision of `apex` | 3.3 ms |
+| A decision of `apex` | 2.9 ms |
 | A decision of `search` | 0.4 s |
-| Self-play for training, in duels | 350 games a second on all cores |
+| Self-play for training, in duels | 420 games a second on all cores |
 
 `longroad bench` measures your computer.
 

@@ -82,12 +82,12 @@ Elo from games among all of them, with `greedy` at 0:
 
 | Agent | Four players | Two players |
 |---|---|---|
-| `search` | | 770 |
-| `policy` | | 641 |
-| `apex` | 554 | 255 |
-| `race` | 239 | 7 |
+| `search` | | 767 |
+| `policy` | | 638 |
+| `apex` | 578 | 253 |
+| `race` | 327 | 39 |
 | `greedy` | 0 | 0 |
-| `random` | never won | −709 |
+| `random` | never won | −867 |
 
 [Results](docs/results.md) has the details, and says how to add your bot.
 
