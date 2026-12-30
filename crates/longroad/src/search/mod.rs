@@ -158,6 +158,12 @@ impl Search {
         }
     }
 
+    /// What the critic thinks of the position. Before the first playout nothing more is known of
+    /// any move, and a single move is never played out.
+    pub fn outlook(&self) -> f64 {
+        outlook(&self.nets.critic, &self.obs)
+    }
+
     /// Worlds at most.
     pub fn most_worlds(&self) -> usize {
         self.params.worlds
@@ -303,6 +309,14 @@ impl Search {
         let end = score(&s, me) - luck;
         (sum + (turns.len().max(1) - judged) as f32 * end) / turns.len().max(1) as f32
     }
+}
+
+/// What a critic thinks of the seat's position, from -1 to 1: the mean over some worlds, since the
+/// seat cannot tell which one is real.
+pub fn outlook(critic: &GraphNet, obs: &Observation) -> f64 {
+    const WORLDS: u64 = 24;
+    let read = |w| critic.value(&critic.view(&deal_world(obs, w), obs.me, &obs.unseen_dev)) as f64;
+    (0..WORLDS).map(read).sum::<f64>() / WORLDS as f64
 }
 
 /// The move wins the game, whatever chance does.

@@ -12,7 +12,7 @@ use crate::agents::{Agent, Apex, Library};
 use crate::eval::luck::{LuckJudge, prospects};
 use crate::game::*;
 use crate::net::GraphNet;
-use crate::search::{Deadline, Job, Search, deal_world};
+use crate::search::{Deadline, Job, Search, outlook};
 use serde::{Deserialize, Serialize};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
@@ -444,8 +444,6 @@ impl Session {
     }
 
     fn chances(&mut self, seat: Option<u8>, at: usize) -> Result<Option<Vec<f64>>, String> {
-        /// Worlds a critic looks at, since the seat cannot tell which one is real.
-        const WORLDS: u64 = 24;
         let game = self.games[at];
         let s = &game.state;
         let n = s.n as usize;
@@ -458,9 +456,7 @@ impl Session {
                 None => prospects(&critic, s),
                 Some(me) => {
                     let obs = observe(s, &game.ledger, me, &mut self.stream(at, 0x0B6));
-                    let read = |w: u64| critic.value(&critic.view(&deal_world(&obs, w), me, &obs.unseen_dev)) as f64;
-                    let x = (0..WORLDS).map(read).sum::<f64>() / WORLDS as f64;
-                    if me == 0 { x } else { -x }
+                    if me == 0 { outlook(&critic, &obs) } else { -outlook(&critic, &obs) }
                 }
             };
             return Ok(Some(vec![(1.0 + mine) / 2.0, (1.0 - mine) / 2.0]));
@@ -560,21 +556,21 @@ impl Session {
     }
 }
 
-/// What the search thinks of its candidates, in their order. Before the first playout a critic
-/// has not looked at any, and they all have even chances.
+/// What the search thinks of its candidates, in their order. Before the first playout they are all
+/// worth as much as the position.
 fn opinions(search: &Search) -> Vec<Opinion> {
-    search
-        .candidates
-        .iter()
-        .map(|c| {
-            let e = c.estimate();
-            Opinion {
-                action: c.action,
-                chance: ((1.0 + e.value) / 2.0).clamp(0.0, 1.0),
-                error: e.error.is_finite().then_some(e.error / 2.0),
-            }
-        })
-        .collect()
+    let now = if search.worlds == 0 { search.outlook() } else { 0.0 };
+    let opinion = |c: &crate::search::Candidate| {
+        let e = c.estimate();
+        let value = if c.results.is_empty() { now } else { e.value };
+        let value = if c.wins { 1.0 } else { value };
+        Opinion {
+            action: c.action,
+            chance: ((1.0 + value) / 2.0).clamp(0.0, 1.0),
+            error: e.error.is_finite().then_some(e.error / 2.0),
+        }
+    };
+    search.candidates.iter().map(opinion).collect()
 }
 
 #[cfg(test)]

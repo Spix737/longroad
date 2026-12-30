@@ -10,8 +10,10 @@ use longroad::game::*;
 use longroad::net::choice::probabilities;
 use longroad::net::encode::{BOARD_LEN, BoardCodes, Detail, view};
 use longroad::net::{GraphNet, MoveCode};
+use longroad::protocol::Session;
 use longroad::search::{Search, SearchNets, SearchParams};
 use longroad_weights::library;
+use serde_json::{Value, json};
 
 /// Every tenth position with a choice of some games of the duel policy.
 fn duels(games: u64) -> Vec<Game> {
@@ -224,6 +226,34 @@ fn a_search_is_the_same_on_any_number_of_threads() {
             (search.best(), search.candidates.iter().map(|c| c.results.clone()).collect::<Vec<_>>())
         };
         assert_eq!(run(1), run(3));
+    }
+}
+
+/// One move is never played out. Its chance is that of the position, and not one in two.
+#[test]
+fn a_hint_for_the_only_move() {
+    let mut session = Session::new(library().into());
+    let mut ask = |request: Value| -> Value {
+        let answer: Value = serde_json::from_str(&session.answer(&request.to_string())).unwrap();
+        assert!(answer.get("error").is_none(), "{request}: {answer}");
+        answer["ok"].clone()
+    };
+    ask(json!({"do": "new", "setup": Setup::DUEL, "seed": 4, "seats": ["human", "human"]}));
+    let mut looked_at = 0;
+    while looked_at < 5 {
+        let legal = [0, 1].map(|seat| ask(json!({"do": "view", "seat": seat}))["legal"].clone());
+        let seat = legal.iter().position(|x| x != &json!([])).unwrap();
+        if legal[seat] == json!(["end"]) {
+            let now = ask(json!({"do": "chances", "seat": seat}))[seat].as_f64().unwrap();
+            let search = ask(json!({"do": "search"}));
+            assert_eq!(search["done"], true);
+            for hint in [&ask(json!({"do": "advise"}))[0], &search["candidates"][0]] {
+                assert_eq!(hint["move"], "end");
+                assert!((hint["chance"].as_f64().unwrap() - now).abs() < 0.03, "{hint}, {now}");
+            }
+            looked_at += 1;
+        }
+        ask(json!({"do": "play", "move": legal[seat][0], "seat": seat}));
     }
 }
 
