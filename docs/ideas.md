@@ -30,6 +30,12 @@ of them some move was better than the policy's favourite, and most of what there
 moves that it plays less than once in a thousand times. Self-play learns about a move by playing it,
 so it will not find these. What will?
 
+**Positions that nobody trains for.** `random` hardly takes part in a duel, and still 16 of 1,000
+games of `policy` against it are undecided after 600 turns, and 3 in 100 of those of `apex`. Both
+sit on their cities with a hand full of cards and end their turns, where `greedy` goes on and wins
+every time. None of the thousands of games between our stronger agents came to this. What else have
+they never seen, that a person will show them?
+
 **Knowing the opponent.** In playouts the opponent plays like the agent itself. When we gave the
 search the opponent's true policy, it won 4.5 more games in 100. With one that was slightly wrong
 it lost 3.5. A search that learns how its opponent plays *and knows how sure it is* could have the

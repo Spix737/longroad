@@ -84,7 +84,7 @@ This is the ± of the win rate for two bots of about the same strength, with the
 | 10,000 | ± 0.7 | ± 0.8 |
 | 100,000 | ± 0.2 | ± 0.2 |
 
-On one core, `greedy` plays about 2,500 games a second and `policy` about 60 duels. So 10,000 games
+On one core, `greedy` plays about 3,000 games a second and `policy` about 70 duels. So 10,000 games
 are a matter of minutes for quick agents. For slow ones, use `test`.
 
 ## How we fooled ourselves

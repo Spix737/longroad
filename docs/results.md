@@ -4,8 +4,9 @@ How strong the agents are, what their parts are worth, how fast it all is, and h
 [add a bot of yours](#add-yours).
 
 Next to every number is the command that it comes from. The same command plays the same games on
-your computer. ± is the 95% interval, and win rates are
-[without luck](evaluation.md#where-the-accuracy-comes-from).
+your computer. ± is the 95% interval. Win rates are
+[without luck](evaluation.md#where-the-accuracy-comes-from), except in very uneven matches, where
+simply counting is surer.
 
 Numbers that are still being measured are shown as …
 
@@ -15,9 +16,9 @@ Numbers that are still being measured are shown as …
 
 | Agent | Elo | Against three `apex` | Against three `race` |
 |---|---|---|---|
-| `apex` | 554 ± 25 | 25% | … |
-| `race` | 239 ± 27 | … | 25% |
-| `race:beam=2,depth=2` | 140 ± 26 | … | … |
+| `apex` | … | 25% | 68.7% ± 2.2 |
+| `race` | … | 6.7% ± 1.5 | 25% |
+| `race:beam=2,depth=2` | … | … | … |
 | `greedy` | 0 | … | … |
 | `random` | never won | … | … |
 
@@ -47,19 +48,21 @@ and `AB:2` the strongest of its bots.
 
 | Agent | Elo | Against `policy` | Against `apex` |
 |---|---|---|---|
-| `search` | … | 67.7% ± 3.2 | … |
-| `policy` | … | 50% | … |
-| `policy:net=duel-free` | … | … | … |
-| `apex` | … | … | 50% |
-| `race` | … | … | … |
-| `greedy` | 0 | … | … |
-| `random` | never won | … | … |
+| `search` | 770 ± 41 | 67.7% ± 3.2 | … |
+| `policy` | 641 ± 32 | 50% | 93.0% ± 1.5 |
+| `policy:net=duel-free` | 486 ± 28 | 29.5% ± 2.0 | 80.9% ± 2.2 |
+| `apex` | 255 ± 22 | 7.0% ± 1.5 | 50% |
+| `race` | 7 ± 21 | 2.1% ± 0.9 | 19.5% ± 2.3 |
+| `greedy` | 0 | 2.0% ± 0.9 | 22.4% ± 2.5 |
+| `random` | −709 ± 79 | 0.7% ± 0.4 | 1.4% ± 0.5 |
 
 ```sh
-longroad ladder search policy policy:net=duel-free apex race random greedy --duel --tables 500
+longroad ladder policy policy:net=duel-free apex race random greedy --duel --tables 5000
 longroad match apex policy --duel --sets 500 --seed 1000000
 longroad match search policy --duel --sets 200
 ```
+
+`search` is too slow for the ladder. Its Elo is that of `policy`, and what it won by in their match.
 
 ## What the parts are worth
 
@@ -109,12 +112,12 @@ On a Ryzen 5 9600X, an ordinary processor with six cores:
 
 | | |
 |---|---|
-| Games of random moves, four players | … a second on one core, … on all |
-| The same in Catanatron 3.3.0, in Python | … a second on one core |
-| A decision of `policy` | … ms |
-| A decision of `apex` | … ms |
-| A decision of `search` | … s |
-| Self-play for training, in duels | … games a second on all cores |
+| Games of random moves, four players | 10,000 a second on one core, 75,000 on all |
+| The same in Catanatron 3.3.0, in Python | 50 a second on one core |
+| A decision of `policy` | 0.07 ms |
+| A decision of `apex` | 3.3 ms |
+| A decision of `search` | 0.4 s |
+| Self-play for training, in duels | 350 games a second on all cores |
 
 `longroad bench` measures your computer.
 

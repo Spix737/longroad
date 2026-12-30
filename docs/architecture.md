@@ -46,7 +46,7 @@ moves on Windows, Linux and macOS, in Python and in the browser.
 
 ### Speed
 
-Random games run at about 10,000 a second on one core, 9 million moves. Choosing a move costs far
+Random games run at about 10,000 a second on one core, 10 million moves. Choosing a move costs far
 more than playing it, so nearly all of the optimising went into judging positions: the race calculus
 works out many purchases at once, and the nets share all products that several nodes need. Hot loops
 are written once over the `Vector` trait and compiled for AVX-512, AVX2, NEON, WebAssembly and plain

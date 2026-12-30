@@ -78,16 +78,16 @@ print(game.winner, game.link())       # watch it in the browser
 
 ## How strong are they?
 
-Elo, from tables at which every agent met all the others:
+Elo from games among all of them, with `greedy` at 0:
 
 | Agent | Four players | Two players |
 |---|---|---|
-| `search` | | 906 |
-| `policy` | | 774 |
-| `apex` | 554 | 284 |
-| `race` | 239 | 82 |
+| `search` | | 770 |
+| `policy` | | 641 |
+| `apex` | 554 | 255 |
+| `race` | 239 | 7 |
 | `greedy` | 0 | 0 |
-| `random` | never won | never won |
+| `random` | never won | −709 |
 
 [Results](docs/results.md) has the details, and says how to add your bot.
 
