@@ -48,7 +48,7 @@ pub fn play(args: PlayArgs, library: Library) -> Result<(), String> {
         return Ok(());
     }
     show(log, args.moves, None)?;
-    println!("watch it: {REPLAY}{}", log.code()?);
+    println!("watch it: {REPLAY}{}", log.for_sharing().code()?);
     Ok(())
 }
 

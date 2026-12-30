@@ -1,6 +1,8 @@
 //! The program from outside.
 
+use longroad::protocol::GameLog;
 use serde_json::Value;
+use std::env::consts::EXE_SUFFIX;
 use std::process::{Command, Output};
 
 const PROGRAM: &str = env!("CARGO_BIN_EXE_longroad");
@@ -23,6 +25,17 @@ fn an_agent_is_a_bot_too() {
     let moves = game("policy");
     assert!(moves.as_array().unwrap().len() > 100);
     assert_eq!(game(&bot), moves);
+}
+
+/// Whoever gets a link learns which bot played, and not where it lies on somebody's disk.
+#[test]
+fn a_link_does_not_show_folders() {
+    let bot = format!("bot:\"{PROGRAM}\" bot greedy");
+    let out = run(&["play", "greedy", &bot, "--duel", "--seed", "3"]);
+    let text = String::from_utf8(out.stdout).unwrap();
+    let code = text.lines().find_map(|line| line.split_once("/replay/")).expect("a link").1.trim();
+    let seats = GameLog::from_code(code).unwrap().seats;
+    assert_eq!(seats[1], format!("bot:\"longroad{EXE_SUFFIX}\" bot greedy"));
 }
 
 #[test]

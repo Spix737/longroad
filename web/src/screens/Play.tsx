@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { Board, type Mark } from '../board/Board'
 import { HEX_VERTICES } from '../board/geometry'
-import { type BoardView, type Development, type Move, RESOURCES, type Resource } from '../engine'
+import { type BoardView, type Development, type Move, RESOURCES, type Resource, server } from '../engine'
 import { seatNames } from '../game/levels'
 import { nameCards, nameMove, parse, placeOf } from '../game/moves'
 import { settings, useStored } from '../game/store'
@@ -590,7 +590,8 @@ function Ending({
   const score = players.map((p, i) => `${names[i]} ${p.points}`).join(', ')
   const fate = luck && me !== null ? Math.round(100 * luck[me]) : null
   const copy = async () => {
-    const link = `${location.href.split('#')[0]}#/replay/${await game.code()}`
+    const site = (await server)?.site ?? location.href.split('#')[0]
+    const link = `${site}#/replay/${await game.code()}`
     try {
       await navigator.clipboard.writeText(link)
       setCopied(true)

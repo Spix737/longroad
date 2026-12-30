@@ -5,6 +5,8 @@ import type { Engine, OwnBot, Question, Request, Thinking } from './types'
 export interface Hello {
   name: 'longroad'
   version: string
+  /** The website, where others can see a game too. */
+  site: string
   threads: number
   bots: OwnBot[]
 }

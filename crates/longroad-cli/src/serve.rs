@@ -68,7 +68,14 @@ pub fn serve(args: Serve, mut library: Library) -> Result<(), String> {
     let tables = Tables {
         library: Arc::new(library),
         sessions: Mutex::default(),
-        hello: serde_json::json!({ "name": "longroad", "version": env!("CARGO_PKG_VERSION"), "threads": longroad::arena::default_threads(), "bots": own }).to_string(),
+        hello: serde_json::json!({
+            "name": "longroad",
+            "version": env!("CARGO_PKG_VERSION"),
+            "site": env!("CARGO_PKG_HOMEPAGE"),
+            "threads": longroad::arena::default_threads(),
+            "bots": own
+        })
+        .to_string(),
         hosts: local.then(|| ["localhost", "127.0.0.1", "[::1]"].map(|h| format!("{h}:{port}")).to_vec()),
     };
     let url = format!("http://{}:{port}/", if args.host == "0.0.0.0" { "localhost" } else { &args.host });

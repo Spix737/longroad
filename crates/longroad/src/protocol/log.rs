@@ -36,6 +36,12 @@ impl GameLog {
         Ok(game)
     }
 
+    /// The same game for others to see. Folders on somebody's disk and the options of their programs
+    /// are left out of the names, since they can hold more than the owner wants to show.
+    pub fn for_sharing(&self) -> GameLog {
+        GameLog { seats: self.seats.iter().map(|x| for_others(x)).collect(), ..self.clone() }
+    }
+
     /// The game as a short text without special characters, for links. Every move is its place
     /// among the moves possible there, and moves without a choice are left out.
     pub fn code(&self) -> Result<String, String> {
@@ -196,6 +202,28 @@ fn from_base64(text: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// `policy:net=C:/Users/ann/net.safetensors` becomes `policy:net=net.safetensors`, and
+/// `bot:python bots/mine.py --key 123` becomes `bot:python mine.py`.
+fn for_others(name: &str) -> String {
+    const BEFORE_A_PATH: [char; 6] = [' ', '=', '+', ':', '"', '\''];
+    let from_the_root = |path: &str| {
+        let drive = path.split_once(':').is_some_and(|(x, rest)| x.len() == 1 && rest.starts_with(['/', '\\']));
+        drive || path.starts_with(['/', '\\', '~'])
+    };
+    let mut out = name.to_string();
+    while let Some(end) = out.rfind(['/', '\\']) {
+        let starts = || out[..end].match_indices(BEFORE_A_PATH).map(|(i, _)| i + 1);
+        // A folder can have spaces in its name, so a path begins at the first root there is.
+        let root = std::iter::once(0).chain(starts()).find(|&i| from_the_root(&out[i..]));
+        let start = root.or(starts().next_back()).unwrap_or(0);
+        out.replace_range(start..=end, "");
+    }
+    if out.starts_with("bot:") {
+        out.truncate(out.find(" -").unwrap_or(out.len()));
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -245,6 +273,25 @@ mod tests {
             let mut other = code.clone().into_bytes();
             other[i] = if other[i] == b'z' { b'A' } else { b'z' };
             let _ = GameLog::from_code(std::str::from_utf8(&other).unwrap());
+        }
+    }
+
+    #[test]
+    fn links_do_not_tell_too_much() {
+        for (name, shown) in [
+            ("apex:beam=12,four=apex-four-1+apex-four-2", "apex:beam=12,four=apex-four-1+apex-four-2"),
+            (
+                "policy:net=C:/Users/Ann Lee/a net.safetensors,temperature=1",
+                "policy:net=a net.safetensors,temperature=1",
+            ),
+            ("policy:net=runs/mine/policy.safetensors", "policy:net=policy.safetensors"),
+            (r"bot:python C:\Users\Ann Lee\my bots\bot.py", "bot:python bot.py"),
+            ("bot:/home/ann/my bots/bot --key 123", "bot:bot"),
+            ("bot:node ../bots/bot.js", "bot:node bot.js"),
+            ("bot:~/bot", "bot:bot"),
+        ] {
+            let log = GameLog { seats: vec!["human".into(), name.into()], ..Default::default() };
+            assert_eq!(log.for_sharing().seats, ["human", shown]);
         }
     }
 }
