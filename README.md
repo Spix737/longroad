@@ -59,7 +59,7 @@ longroad serve --bot mine="bot:python my_bot.py"
 
 ```sh
 pip install numpy
-pip install longroad --no-index --find-links https://github.com/Spix737/longroad/releases/expanded_assets/v0.1.0
+pip install longroad --no-index --find-links https://github.com/Spix737/longroad/releases/expanded_assets/v0.1.1
 ```
 
 ```python

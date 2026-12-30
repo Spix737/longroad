@@ -160,7 +160,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "longroad"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
  "longroad-weights",
@@ -170,7 +170,7 @@ dependencies = [
 
 [[package]]
 name = "longroad-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "longroad",
@@ -182,7 +182,7 @@ dependencies = [
 
 [[package]]
 name = "longroad-py"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "longroad",
  "longroad-weights",
@@ -194,14 +194,14 @@ dependencies = [
 
 [[package]]
 name = "longroad-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "longroad",
 ]
 
 [[package]]
 name = "longroad-weights"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "longroad",
 ]

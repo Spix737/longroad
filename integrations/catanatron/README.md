@@ -14,7 +14,7 @@ old for this.
 
 ```sh
 pip install numpy
-pip install longroad --no-index --find-links https://github.com/Spix737/longroad/releases/expanded_assets/v0.1.0
+pip install longroad --no-index --find-links https://github.com/Spix737/longroad/releases/expanded_assets/v0.1.1
 pip install "git+https://github.com/bcollazo/catanatron.git@41ba0db5bc9d95b13a32e1ed7710094382a3b87a"
 ```
 

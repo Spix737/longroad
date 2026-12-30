@@ -45,7 +45,7 @@ says how many games it takes. A change that turned out not to help is worth a no
 ## Making a release
 
 1. Change the version in `Cargo.toml`, `web/package.json` and `CITATION.cff`, and in the lines that say
-   how to install it: `git grep -F 0.1.0`.
+   how to install it: `git grep -F 0.1.1`.
 2. Say in [`CHANGELOG.md`](CHANGELOG.md) what is new.
 3. If dependencies have changed, run `python tools/third_party.py`.
 4. Push the tag, for example `v0.2.0`. GitHub builds the programs and the Python packages, and puts

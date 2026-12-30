@@ -14,8 +14,8 @@ name = "longroad"
 path = "src/main.rs"
 
 [dependencies]
-longroad = { path = "../longroad", version = "0.1.0" }
-longroad-weights = { path = "../../weights", version = "0.1.0" }
+longroad = { path = "../longroad", version = "0.1.1" }
+longroad-weights = { path = "../../weights", version = "0.1.1" }
 clap = { version = "4.5", features = ["derive"] }
 serde_json = "1.0.154"
 tiny_http = "0.12"

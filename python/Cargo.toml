@@ -16,8 +16,8 @@ test = false
 doctest = false
 
 [dependencies]
-longroad = { path = "../crates/longroad", version = "0.1.0" }
-longroad-weights = { path = "../weights", version = "0.1.0" }
+longroad = { path = "../crates/longroad", version = "0.1.1" }
+longroad-weights = { path = "../weights", version = "0.1.1" }
 numpy = "0.30"
 # One wheel for every Python from 3.10 on.
 pyo3 = { version = "0.30.1", features = ["abi3-py310"] }

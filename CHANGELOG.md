@@ -1,5 +1,12 @@
 # Changes
 
+## 0.1.1
+
+- In duels, a hint for the only possible move says what the position is worth. It always said 50%.
+- A link from `longroad play` does not contain the folders of bots and nets any more, nor the options
+  of a bot's command. They could give away more about you than you want to show.
+- A link copied at the table on your own computer leads to the website, where others can open it.
+
 ## 0.1.0
 
 The first public version.

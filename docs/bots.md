@@ -55,7 +55,7 @@ Things to know:
 
 ```sh
 pip install numpy
-pip install longroad --no-index --find-links https://github.com/Spix737/longroad/releases/expanded_assets/v0.1.0
+pip install longroad --no-index --find-links https://github.com/Spix737/longroad/releases/expanded_assets/v0.1.1
 ```
 
 With the [package](python.md), a bot is a function from the same question to a move:

@@ -14,7 +14,7 @@ Install the package and PyTorch, and run everything from the folder `training`:
 
 ```sh
 pip install numpy
-pip install longroad --no-index --find-links https://github.com/Spix737/longroad/releases/expanded_assets/v0.1.0
+pip install longroad --no-index --find-links https://github.com/Spix737/longroad/releases/expanded_assets/v0.1.1
 pip install torch        # with CUDA if you have such a GPU: https://pytorch.org/get-started
 cd training
 ```

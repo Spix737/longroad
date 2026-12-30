@@ -5,7 +5,7 @@ engine, on all cores, and the nets go back and forth in memory.
 
 ```sh
 pip install numpy
-pip install longroad --no-index --find-links https://github.com/Spix737/longroad/releases/expanded_assets/v0.1.0
+pip install longroad --no-index --find-links https://github.com/Spix737/longroad/releases/expanded_assets/v0.1.1
 pip install torch
 cd training
 ```

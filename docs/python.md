@@ -2,7 +2,7 @@
 
 ```sh
 pip install numpy
-pip install longroad --no-index --find-links https://github.com/Spix737/longroad/releases/expanded_assets/v0.1.0
+pip install longroad --no-index --find-links https://github.com/Spix737/longroad/releases/expanded_assets/v0.1.1
 ```
 
 It needs Python 3.10 or newer on Windows, macOS or Linux, and brings the engine and all agents along.
