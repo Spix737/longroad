@@ -49,4 +49,4 @@ says how many games it takes. A change that turned out not to help is worth a no
 2. Say in [`CHANGELOG.md`](CHANGELOG.md) what is new.
 3. If dependencies have changed, run `python tools/third_party.py`.
 4. Push the tag, for example `v0.2.0`. GitHub builds the programs and the Python packages, and puts
-   them into a release.
+   them into a release. If no Mac was free there, start the failed jobs of that run again.

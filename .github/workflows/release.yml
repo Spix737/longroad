@@ -80,6 +80,9 @@ jobs:
             rustup target add "$target"
             cargo build --release --locked --target "$target"
           done
+      - name: Test
+        if: runner.os == 'macOS' # The other systems are tested in tests.yml, after every push.
+        run: cargo test --release --locked --workspace --exclude longroad-py
       - name: Pack
         run: |
           exe=""
